@@ -1,5 +1,8 @@
 #include <stdio.h>
 #include <string.h>
+#include <ctype.h>
+#include <stdlib.h>
+
 
 #define MAX_LINE_LENGTH 1024
 
@@ -28,9 +31,6 @@ static void chomp_newline(char *line) {
 }
 
 static int execute_line(GameState *state, const char *line) {
-    (void)state;
-    (void)line;
-
     /*
      * Implement the Spring 2026 "spireslayer" grammar here.
      *
@@ -40,6 +40,26 @@ static int execute_line(GameState *state, const char *line) {
      * 3. Apply semantic checks and print the required response.
      * 4. Return 1 after printing any non-INVALID response.
      */
+        if (strcmp(line, "Total gold ?") == 0) {
+        printf("%d\n", state->gold);
+        return 1;
+    }
+
+    if (strcmp(line, "Health ?") == 0) {
+        printf("%d/%d\n", state->current_hp, state->max_hp);
+        return 1;
+    }
+
+    if (strcmp(line, "Floor ?") == 0) {
+        printf("%d\n", state->floor);
+        return 1;
+    }
+
+    if (strcmp(line, "Where ?") == 0) {
+        printf("%s\n", state->current_room);
+        return 1;
+    }
+
     return 0;
 }
 
