@@ -1,0 +1,103 @@
+#ifndef STATE_H
+#define STATE_H
+#include "constants.h"
+
+
+typedef struct {
+    char name[MAX_NAME_LEN];
+    int base_count;
+    int upgraded_count;
+} CardEntry;
+
+typedef struct {
+    char name[MAX_NAME_LEN];
+} RelicEntry;
+
+typedef struct {
+    char name[MAX_NAME_LEN];
+    int count;
+} PotionEntry;
+
+typedef struct {
+    char type[8];  
+    char name[MAX_NAME_LEN];
+} CounterEntry;
+
+typedef struct {
+    char enemy[MAX_NAME_LEN];
+    CounterEntry counters[MAX_COUNTERS];
+    int counter_count;
+} CodexEntry;
+
+typedef struct {
+    char enemy[MAX_NAME_LEN];
+    int count;
+} DefeatedEntry;
+
+typedef struct {
+    char name[MAX_NAME_LEN];
+} ExhaustEntry;
+
+typedef struct {
+    int gold;
+    int current_hp;
+    int max_hp;
+    int floor;
+    char current_room[16];
+
+    CardEntry cards[MAX_ENTRIES];
+    int card_count;
+
+    RelicEntry relics[MAX_ENTRIES];
+    int relic_count;
+
+    PotionEntry potions[MAX_ENTRIES];
+    int potion_type_count;
+    int total_potion_count;
+
+    CodexEntry codex[MAX_ENTRIES];
+    int codex_count;
+
+    DefeatedEntry defeated[MAX_ENTRIES];
+    int defeated_count;
+
+    ExhaustEntry exhausts[MAX_ENTRIES];
+    int exhaust_count;
+} GameState;
+
+/* init */
+void init_game_state(GameState *state);
+
+/* card helpers */
+int find_card_index(const GameState *state, const char *name);
+int total_card_count(const GameState *state, const char *name);
+int total_upgraded_card_count(const GameState *state, const char *name);
+int add_card(GameState *state, const char *name);
+int remove_card_copy(GameState *state, const char *name);
+int remove_upgraded_card_copy(GameState *state, const char *name);
+int upgrade_card_copy(GameState *state, const char *name);
+
+/* relic helpers */
+int find_relic_index(const GameState *state, const char *name);
+int has_relic(const GameState *state, const char *name);
+int add_relic(GameState *state, const char *name);
+
+/* potion helpers */
+int find_potion_index(const GameState *state, const char *name);
+int potion_count(const GameState *state, const char *name);
+int add_potion(GameState *state, const char *name);
+int discard_potion_copy(GameState *state, const char *name);
+
+/* exhaust helpers */
+int is_exhaust_card(const GameState *state, const char *name);
+int add_exhaust_tag(GameState *state, const char *name);
+
+/* defeated helpers */
+int find_defeated_index(const GameState *state, const char *enemy);
+int defeated_count_of(const GameState *state, const char *enemy);
+void increment_defeated(GameState *state, const char *enemy);
+
+/* codex helpers */
+int find_codex_index(const GameState *state, const char *enemy);
+
+#endif
