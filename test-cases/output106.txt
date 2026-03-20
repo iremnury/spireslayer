@@ -1,0 +1,11 @@
+Card added: Bash
+Card added: Bash
+Card upgraded: Bash
+1 Bash, 1 Bash+
+2
+1
+Card removed: Bash
+1 Bash+
+Upgraded card removed: Bash
+None
+Upgraded card not found: Bash

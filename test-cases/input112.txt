@@ -1,0 +1,5 @@
+Health ?
+Ironclad fights Gremlin Nob
+Health ?
+Defeated Gremlin Nob ?
+Exit

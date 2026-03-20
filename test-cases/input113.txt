@@ -1,0 +1,7 @@
+Ironclad gains card Bash
+Ironclad learns card Bash is effective against Gremlin Nob
+Ironclad fights Gremlin Nob
+Health ?
+Defeated Gremlin Nob ?
+Deck ?
+Exit

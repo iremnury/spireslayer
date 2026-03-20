@@ -1,0 +1,9 @@
+Where ?
+Floor ?
+Ironclad enters Shop room
+Where ?
+Floor ?
+Ironclad enters Boss room
+Where ?
+Floor ?
+Exit

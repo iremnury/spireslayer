@@ -137,7 +137,7 @@ int potion_count(const GameState *state, const char *name) {
 int add_potion(GameState *state, const char *name) {
     int idx;
 
-    /* belt capacity = 3 */
+    // belt capacity = 3 
     if (state->total_potion_count >= 3) {
         return 0;
     }
@@ -231,4 +231,45 @@ int find_codex_index(const GameState *state, const char *enemy) {
         }
     }
     return -1;
+   
 }
+
+
+int add_codex_counter(GameState *state, const char *enemy, const char *type, const char *name) {
+    int i;
+    int idx = find_codex_index(state, enemy);
+
+    if (idx == -1) {
+        if (state->codex_count >= MAX_ENTRIES) {
+            return -1;
+        }
+
+        idx = state->codex_count++;
+        strcpy(state->codex[idx].enemy, enemy);
+        state->codex[idx].counter_count = 0;
+
+        strcpy(state->codex[idx].counters[0].type, type);
+        strcpy(state->codex[idx].counters[0].name, name);
+        state->codex[idx].counter_count = 1;
+
+        return 1;   // created 
+    }
+
+    for (i = 0; i < state->codex[idx].counter_count; i++) {
+        if (strcmp(state->codex[idx].counters[i].type, type) == 0 &&
+            strcmp(state->codex[idx].counters[i].name, name) == 0) {
+            return 0;   // duplicate 
+        }
+    }
+
+    if (state->codex[idx].counter_count >= MAX_COUNTERS) {
+        return -1;
+    }
+
+    strcpy(state->codex[idx].counters[state->codex[idx].counter_count].type, type);
+    strcpy(state->codex[idx].counters[state->codex[idx].counter_count].name, name);
+    state->codex[idx].counter_count++;
+
+    return 2;   // updated existing 
+}
+

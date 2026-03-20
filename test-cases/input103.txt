@@ -1,0 +1,15 @@
+Ironclad heals 10 hp
+Health ?
+Ironclad takes 15 damage
+Health ?
+Ironclad heals 20 hp
+Health ?
+Ironclad gains 10 max hp
+Health ?
+Ironclad heals 20 hp
+Health ?
+Ironclad takes 200 damage
+Health ?
+Ironclad heals 5 hp
+Health ?
+Exit

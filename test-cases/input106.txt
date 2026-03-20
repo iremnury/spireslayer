@@ -1,0 +1,12 @@
+Ironclad gains card Bash
+Ironclad gains card Bash
+Ironclad upgrades card Bash
+Deck ?
+Total card Bash ?
+Total upgraded card Bash ?
+Ironclad removes card Bash
+Deck ?
+Ironclad removes upgraded card Bash
+Deck ?
+Ironclad removes upgraded card Bash
+Exit

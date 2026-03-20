@@ -1,0 +1,14 @@
+Ironclad heals to 80
+80/80
+Ironclad health drops to 65
+65/80
+Ironclad heals to 80
+80/80
+Max health increased to 90
+80/90
+Ironclad heals to 90
+90/90
+Ironclad health drops to 0
+0/90
+Ironclad heals to 5
+5/90

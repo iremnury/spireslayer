@@ -1,0 +1,10 @@
+Ironclad gains card Bash
+Ironclad learns card Bash is effective against Gremlin Nob
+Ironclad gains 10 gold
+Ironclad fights Gremlin Nob for 7 gold
+Total gold ?
+Defeated Gremlin Nob ?
+Ironclad fights Lagavulin for 9 gold
+Total gold ?
+Health ?
+Exit

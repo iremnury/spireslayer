@@ -16,4 +16,6 @@ int is_reserved_word(const char *word);
 int is_plain_alpha_word(const char *word);
 int join_tokens_range(char *dest, int dest_size, char tokens[][MAX_TOKEN_LENGTH], int start, int end);
 
+int is_valid_name(const char *line, int start_token, int end_token);
+
 #endif

@@ -1,0 +1,9 @@
+Ironclad gains potion Fire Potion
+Ironclad gains potion Strength Potion
+Ironclad learns potion Fire Potion is effective against Slime Boss
+Ironclad learns potion Strength Potion is effective against Slime Boss
+Potions ?
+Ironclad fights Slime Boss
+Potions ?
+Defeated Slime Boss ?
+Exit

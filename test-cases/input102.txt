@@ -1,0 +1,25 @@
+Ironclad gains gold 10
+Ironclad gains 0 gold
+Ironclad buys card Bash for -5 gold
+Total gold
+Total gold?
+Defeated Gremlin Nob
+Ironclad fights Gremlin_Nob
+Ironclad heals 0 hp
+Ironclad takes -3 damage
+Ironclad sells relic Anchor for 50 gold
+Health
+Deck size
+Ironclad marks card Bash as Exhaust
+Ironclad marks relic Anchor as exhaust
+Ironclad gains 5 hp
+Ironclad gains 5 max gold
+Ironclad gains 5 gold extra
+ironclad gains 5 gold
+Ironclad gains 007 gold
+Ironclad gains card
+Ironclad fights
+Ironclad enters Dungeon room
+Ironclad buys card Bash for gold
+Exit now
+Exit

@@ -155,3 +155,44 @@ int join_tokens_range(char *dest, int dest_size, char tokens[][MAX_TOKEN_LENGTH]
 
     return 1;
 }
+
+int is_valid_name(const char *line, int start_token, int end_token) {
+    int i = 0;
+    int token_index = 0;
+
+    while (line[i] != '\0') {
+        int current_token;
+        int space_count = 0;
+
+        while (line[i] == ' ') {
+            i++;
+        }
+
+        if (line[i] == '\0') {
+            break;
+        }
+
+        current_token = token_index;
+
+        while (line[i] != '\0' && line[i] != ' ') {
+            i++;
+        }
+
+        token_index++;
+
+        while (line[i] == ' ') {
+            space_count++;
+            i++;
+        }
+
+        if (current_token >= start_token && current_token < end_token){
+            if (space_count >= 2) {
+                return 0;
+            }
+        }
+    }
+
+    return 1;
+}
+
+

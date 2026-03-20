@@ -1,0 +1,12 @@
+Where ?
+Floor ?
+Health ?
+Total gold ?
+Deck ?
+Relics ?
+Potions ?
+Exhausts ?
+Deck size ?
+Defeated Gremlin Nob ?
+What is effective against Gremlin Nob ?
+Exit

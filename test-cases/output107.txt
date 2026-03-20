@@ -1,0 +1,4 @@
+Relic obtained: Vajra
+Relic obtained: Anchor
+Already has relic: Vajra
+Anchor, Vajra

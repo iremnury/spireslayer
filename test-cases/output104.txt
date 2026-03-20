@@ -1,0 +1,8 @@
+NONE
+0
+Entered Shop room
+Shop
+1
+Entered Boss room
+Boss
+2

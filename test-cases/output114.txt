@@ -1,0 +1,8 @@
+Potion obtained: Fire Potion
+Potion obtained: Strength Potion
+Codex entry created: Slime Boss
+Codex entry updated: Slime Boss
+1 Fire Potion, 1 Strength Potion
+Ironclad defeats Slime Boss
+None
+1
