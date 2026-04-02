@@ -5,8 +5,10 @@
 #define MAX_TOKENS 128
 #define MAX_TOKEN_LENGTH 128
 #define MAX_ENTRIES 256
-#define MAX_NAME_LEN 128
+#define MAX_NAME_LENGTH 128
 #define MAX_COUNTERS 128
+
+
 
 
 #endif

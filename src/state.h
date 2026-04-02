@@ -4,38 +4,38 @@
 
 
 typedef struct {
-    char name[MAX_NAME_LEN];
+    char name[MAX_NAME_LENGTH];
     int base_count;
     int upgraded_count;
 } CardEntry;
 
 typedef struct {
-    char name[MAX_NAME_LEN];
+    char name[MAX_NAME_LENGTH];
 } RelicEntry;
 
 typedef struct {
-    char name[MAX_NAME_LEN];
+    char name[MAX_NAME_LENGTH];
     int count;
 } PotionEntry;
 
 typedef struct {
     char type[8];  
-    char name[MAX_NAME_LEN];
+    char name[MAX_NAME_LENGTH];
 } CounterEntry;
 
 typedef struct {
-    char enemy[MAX_NAME_LEN];
+    char enemy[MAX_NAME_LENGTH];
     CounterEntry counters[MAX_COUNTERS];
     int counter_count;
 } CodexEntry;
 
 typedef struct {
-    char enemy[MAX_NAME_LEN];
+    char enemy[MAX_NAME_LENGTH];
     int count;
 } DefeatedEntry;
 
 typedef struct {
-    char name[MAX_NAME_LEN];
+    char name[MAX_NAME_LENGTH];
 } ExhaustEntry;
 
 typedef struct {
@@ -100,5 +100,9 @@ void increment_defeated(GameState *state, const char *enemy);
 int find_codex_index(const GameState *state, const char *enemy);
 
 int add_codex_counter(GameState *state, const char *enemy, const char *type, const char *name);
+
+
+int remove_any_card_copy_prefer_base(GameState *state, const char *name);
+
 
 #endif

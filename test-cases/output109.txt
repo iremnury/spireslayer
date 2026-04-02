@@ -9,6 +9,6 @@ Relic obtained: Anchor
 10
 Potion obtained: Fire Potion
 Potion obtained: Fire Potion
-Potion obtained: Strength Potion
+Not enough gold
 0
-2 Fire Potion, 1 Strength Potion
+2 Fire Potion

@@ -41,6 +41,16 @@ int total_upgraded_card_count(const GameState *state, const char *name) {
 }
 
 int add_card(GameState *state, const char *name) {
+    
+/*
+    if (state->card_count >= state->card_capacity) {
+        int new_capacity = state->card_capacity * 2;
+        CardEntry *tmp = realloc(state->cards, new_capacity * sizeof(CardEntry));
+        if (tmp == NULL) return 0;
+        state->cards = tmp;
+        state->card_capacity = new_capacity;
+    }
+*/
     int idx = find_card_index(state, name);
 
     if (idx == -1) {
@@ -55,6 +65,8 @@ int add_card(GameState *state, const char *name) {
     state->cards[idx].base_count++;
     return 1;
 }
+
+
 
 int remove_card_copy(GameState *state, const char *name) {
     int idx = find_card_index(state, name);
@@ -271,5 +283,26 @@ int add_codex_counter(GameState *state, const char *enemy, const char *type, con
     state->codex[idx].counter_count++;
 
     return 2;   // updated existing 
+}
+
+
+int remove_any_card_copy_prefer_base(GameState *state, const char *name) {
+    int idx = find_card_index(state, name);
+
+    if (idx == -1) {
+        return 0;
+    }
+
+    if (state->cards[idx].base_count > 0) {
+        state->cards[idx].base_count--;
+        return 1;
+    }
+
+    if (state->cards[idx].upgraded_count > 0) {
+        state->cards[idx].upgraded_count--;
+        return 1;
+    }
+
+    return 0;
 }
 

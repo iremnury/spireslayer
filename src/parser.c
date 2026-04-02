@@ -10,8 +10,8 @@ static const char *reserved_keywords[] = {
     "learns", "is", "effective", "against", "fights", "heals", "takes",
     "damage", "discards", "sells", "marks", "as", "exhaust", "Total",
     "Floor", "Where", "Deck", "size", "Relics", "Potions", "What",
-    "Defeated", "Health", "Exhausts", "Exit", "None", "Boss", "Elite",
-    "Event", "Monster", "Rest", "Shop", "Treasure"};
+    "Defeated", "Health", "Exhausts", "Exit"
+};
     
 
 static const int reserved_count = sizeof(reserved_keywords) / sizeof(reserved_keywords[0]);

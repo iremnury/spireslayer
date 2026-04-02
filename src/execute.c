@@ -6,6 +6,7 @@
 #include "parser.h"
 #include "constants.h"
 #include "query.h"
+#include "fight.h"
 
 
 static int deck_size(const GameState *state) {
@@ -141,13 +142,13 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[1], "gains") == 0 &&
         strcmp(tokens[2], "card") == 0) {
 
-        char card_name[MAX_NAME_LEN];
+        char card_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 3, n - 1)) {
             return 0;
         }
 
-        if (!join_tokens_range(card_name, MAX_NAME_LEN, tokens, 3, n - 1)) {
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 3, n - 1)) {
             return 0;
         }
 
@@ -166,13 +167,13 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[1], "gains") == 0 &&
         strcmp(tokens[2], "relic") == 0) {
 
-        char relic_name[MAX_NAME_LEN];
+        char relic_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 3, n - 1)) {
             return 0;
         }
 
-        if (!join_tokens_range(relic_name, MAX_NAME_LEN, tokens, 3, n - 1)) {
+        if (!join_tokens_range(relic_name, MAX_NAME_LENGTH, tokens, 3, n - 1)) {
             return 0;
         }
 
@@ -192,13 +193,13 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[1], "gains") == 0 &&
         strcmp(tokens[2], "potion") == 0) {
 
-        char potion_name[MAX_NAME_LEN];
+        char potion_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 3, n - 1)) {
             return 0;
         }
 
-        if (!join_tokens_range(potion_name, MAX_NAME_LEN, tokens, 3, n - 1)) {
+        if (!join_tokens_range(potion_name, MAX_NAME_LENGTH, tokens, 3, n - 1)) {
             return 0;
         }
 
@@ -268,13 +269,13 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[1], "card") == 0 &&
         strcmp(tokens[n - 1], "?") == 0) {
 
-        char card_name[MAX_NAME_LEN];
+        char card_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 2, n - 2)) {
             return 0;
         }
 
-        if (!join_tokens_range(card_name, MAX_NAME_LEN, tokens, 2, n - 2)) {
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 2, n - 2)) {
             return 0;
         }
 
@@ -291,13 +292,13 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[2], "card") == 0 &&
         strcmp(tokens[n - 1], "?") == 0) {
 
-        char card_name[MAX_NAME_LEN];
+        char card_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 3, n - 2)) {
             return 0;
         }
 
-        if (!join_tokens_range(card_name, MAX_NAME_LEN, tokens, 3, n - 2)) {
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 3, n - 2)) {
             return 0;
         }
 
@@ -315,14 +316,14 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[n - 3], "for") == 0 &&
         strcmp(tokens[n - 1], "gold") == 0) {
 
-        char card_name[MAX_NAME_LEN];
+        char card_name[MAX_NAME_LENGTH];
         int price;
 
         if (!is_valid_name(local_line, 3, n - 4)) {
             return 0;
         }
 
-        if (!join_tokens_range(card_name, MAX_NAME_LEN, tokens, 3, n - 4)) {
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 3, n - 4)) {
             return 0;
         }
 
@@ -356,14 +357,14 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[n - 3], "for") == 0 &&
         strcmp(tokens[n - 1], "gold") == 0) {
 
-        char relic_name[MAX_NAME_LEN];
+        char relic_name[MAX_NAME_LENGTH];
         int price;
 
         if (!is_valid_name(local_line, 3, n - 4)) {
             return 0;
         }
 
-        if (!join_tokens_range(relic_name, MAX_NAME_LEN, tokens, 3, n - 4)) {
+        if (!join_tokens_range(relic_name, MAX_NAME_LENGTH, tokens, 3, n - 4)) {
             return 0;
         }
 
@@ -403,14 +404,14 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[n - 3], "for") == 0 &&
         strcmp(tokens[n - 1], "gold") == 0) {
 
-        char potion_name[MAX_NAME_LEN];
+        char potion_name[MAX_NAME_LENGTH];
         int price;
 
         if (!is_valid_name(local_line, 3, n - 4)) {
             return 0;
         }
 
-        if (!join_tokens_range(potion_name, MAX_NAME_LEN, tokens, 3, n - 4)) {
+        if (!join_tokens_range(potion_name, MAX_NAME_LENGTH, tokens, 3, n - 4)) {
             return 0;
         }
 
@@ -447,13 +448,13 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[1], "removes") == 0 &&
         strcmp(tokens[2], "card") == 0) {
 
-        char card_name[MAX_NAME_LEN];
+        char card_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 3, n - 1)) {
             return 0;
         }
 
-        if (!join_tokens_range(card_name, MAX_NAME_LEN, tokens, 3, n - 1)) {
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 3, n - 1)) {
             return 0;
         }
 
@@ -476,13 +477,13 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[2], "upgraded") == 0 &&
         strcmp(tokens[3], "card") == 0) {
 
-        char card_name[MAX_NAME_LEN];
+        char card_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 4, n - 1)) {
             return 0;
         }
 
-        if (!join_tokens_range(card_name, MAX_NAME_LEN, tokens, 4, n - 1)) {
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 4, n - 1)) {
             return 0;
         }
 
@@ -504,13 +505,13 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[1], "upgrades") == 0 &&
         strcmp(tokens[2], "card") == 0) {
 
-        char card_name[MAX_NAME_LEN];
+        char card_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 3, n - 1)) {
             return 0;
         }
 
-        if (!join_tokens_range(card_name, MAX_NAME_LEN, tokens, 3, n - 1)) {
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 3, n - 1)) {
             return 0;
         }
 
@@ -533,19 +534,9 @@ int execute_line(GameState *state, const char *line) {
 
         int against_pos = -1;
         int i;
-        char card_name[MAX_NAME_LEN];
-        char enemy_name[MAX_NAME_LEN];
+        char card_name[MAX_NAME_LENGTH];
+        char enemy_name[MAX_NAME_LENGTH];
         int result;
-
-        // for card
-        if (!is_valid_name(local_line, 3, against_pos - 3)) {
-            return 0;
-        } 
-
-        //for enemy
-        if (!is_valid_name(local_line, against_pos + 1, n - 1)) {
-            return 0;
-        }
 
         for (i = 3; i < n; i++) {
             if (strcmp(tokens[i], "against") == 0) {
@@ -554,19 +545,34 @@ int execute_line(GameState *state, const char *line) {
             }
         }
 
-        if (against_pos == -1) return 0;
-        if (against_pos < 6) return 0;
+        if (against_pos == -1) {
+            return 0;
+        }
+
+        if (against_pos < 6) {
+            return 0;
+        }
 
         if (strcmp(tokens[against_pos - 2], "is") != 0 ||
             strcmp(tokens[against_pos - 1], "effective") != 0) {
             return 0;
         }
 
-        if (!join_tokens_range(card_name, MAX_NAME_LEN, tokens, 3, against_pos - 3)) {
+        // card name spacing
+        if (!is_valid_name(local_line, 3, against_pos - 3)) {
             return 0;
         }
 
-        if (!join_tokens_range(enemy_name, MAX_NAME_LEN, tokens, against_pos + 1, n - 1)) {
+        // enemy name spacing
+        if (!is_valid_name(local_line, against_pos + 1, n - 1)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 3, against_pos - 3)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(enemy_name, MAX_NAME_LENGTH, tokens, against_pos + 1, n - 1)) {
             return 0;
         }
 
@@ -593,18 +599,10 @@ int execute_line(GameState *state, const char *line) {
 
         int against_pos = -1;
         int i;
-        char relic_name[MAX_NAME_LEN];
-        char enemy_name[MAX_NAME_LEN];
+        char relic_name[MAX_NAME_LENGTH];
+        char enemy_name[MAX_NAME_LENGTH];
         int result;
 
-        
-        if (!is_valid_name(local_line, 3, against_pos - 3)) {
-            return 0;
-        } 
-
-        if (!is_valid_name(local_line, against_pos + 1, n - 1)) {
-            return 0;
-        }
         
         for (i = 3; i < n; i++) {
             if (strcmp(tokens[i], "against") == 0) {
@@ -613,19 +611,32 @@ int execute_line(GameState *state, const char *line) {
             }
         }
 
-        if (against_pos == -1) return 0;
-        if (against_pos < 6) return 0;
+        if (against_pos == -1) {
+            return 0;
+        }
+
+        if (against_pos < 6) {
+            return 0;
+        }
 
         if (strcmp(tokens[against_pos - 2], "is") != 0 ||
             strcmp(tokens[against_pos - 1], "effective") != 0) {
             return 0;
         }
 
-        if (!join_tokens_range(relic_name, MAX_NAME_LEN, tokens, 3, against_pos - 3)) {
+        if (!is_valid_name(local_line, 3, against_pos - 3)) {
             return 0;
         }
 
-        if (!join_tokens_range(enemy_name, MAX_NAME_LEN, tokens, against_pos + 1, n - 1)) {
+        if (!is_valid_name(local_line, against_pos + 1, n - 1)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(relic_name, MAX_NAME_LENGTH, tokens, 3, against_pos - 3)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(enemy_name, MAX_NAME_LENGTH, tokens, against_pos + 1, n - 1)) {
             return 0;
         }
 
@@ -652,17 +663,9 @@ int execute_line(GameState *state, const char *line) {
 
         int against_pos = -1;
         int i;
-        char potion_name[MAX_NAME_LEN];
-        char enemy_name[MAX_NAME_LEN];
+        char potion_name[MAX_NAME_LENGTH];
+        char enemy_name[MAX_NAME_LENGTH];
         int result;
-
-        if (!is_valid_name(local_line, 3, against_pos - 3)) {
-            return 0;
-        } 
-
-        if (!is_valid_name(local_line, against_pos + 1, n - 1)) {
-            return 0;
-        }
 
         for (i = 3; i < n; i++) {
             if (strcmp(tokens[i], "against") == 0) {
@@ -671,22 +674,34 @@ int execute_line(GameState *state, const char *line) {
             }
         }
 
-        if (against_pos == -1) return 0;
-        if (against_pos < 6) return 0;
+        if (against_pos == -1) {
+            return 0;
+        }
+
+        if (against_pos < 6) {
+            return 0;
+        }
 
         if (strcmp(tokens[against_pos - 2], "is") != 0 ||
             strcmp(tokens[against_pos - 1], "effective") != 0) {
             return 0;
         }
 
-        if (!join_tokens_range(potion_name, MAX_NAME_LEN, tokens, 3, against_pos - 3)) {
+        if (!is_valid_name(local_line, 3, against_pos - 3)) {
             return 0;
         }
 
-        if (!join_tokens_range(enemy_name, MAX_NAME_LEN, tokens, against_pos + 1, n - 1)) {
+        if (!is_valid_name(local_line, against_pos + 1, n - 1)) {
             return 0;
         }
 
+        if (!join_tokens_range(potion_name, MAX_NAME_LENGTH, tokens, 3, against_pos - 3)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(enemy_name, MAX_NAME_LENGTH, tokens, against_pos + 1, n - 1)) {
+            return 0;
+        }
         result = add_codex_counter(state, enemy_name, "potion", potion_name);
 
         if (result == 1) {
@@ -701,6 +716,244 @@ int execute_line(GameState *state, const char *line) {
 
         return 1;
     }
+
+
+
+
+
+    //Ironclad marks card <card> as exhaust
+    if (n >= 6 &&
+        strcmp(tokens[0], "Ironclad") == 0 &&
+        strcmp(tokens[1], "marks") == 0 &&
+        strcmp(tokens[2], "card") == 0 &&
+        strcmp(tokens[n-2], "as") == 0 &&
+        strcmp(tokens[n-1], "exhaust") == 0) {
+
+        char card[MAX_NAME_LENGTH];
+
+        if (!is_valid_name(local_line, 3, n - 3)) return 0;
+        if (!join_tokens_range(card, MAX_NAME_LENGTH, tokens, 3, n - 3)) return 0;
+
+        if (add_exhaust_tag(state, card)) {
+            printf("Card marked as exhaust: %s\n", card);
+        } else {
+            printf("Card already exhausts: %s\n", card);
+        }
+
+        return 1;
+    }
+
+
+
+
+    // Ironclad fights <enemy> for <number> gold
+    if (n >= 6 &&
+        strcmp(tokens[0], "Ironclad") == 0 &&
+        strcmp(tokens[1], "fights") == 0 &&
+        strcmp(tokens[n - 3], "for") == 0 &&
+        strcmp(tokens[n - 1], "gold") == 0) {
+
+        char enemy_name[MAX_NAME_LENGTH];
+        int bounty;
+
+        if (!is_valid_name(local_line, 2, n - 4)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(enemy_name, MAX_NAME_LENGTH, tokens, 2, n - 4)) {
+            return 0;
+        }
+
+        if (!is_positive_integer(tokens[n - 2])) {
+            return 0;
+        }
+
+        bounty = atoi(tokens[n - 2]);
+
+        if (can_defeat_enemy(state, enemy_name)) {
+            apply_fight_victory_effects(state, enemy_name);
+            state->gold += bounty;
+            printf("Ironclad defeats %s and gains %d gold\n", enemy_name, bounty);
+        } else {
+            state->current_hp -= 15;
+            if (state->current_hp < 0) {
+                state->current_hp = 0;
+            }
+
+            printf("Ironclad is outmatched and flees with %d hp remaining\n",
+                state->current_hp);
+        }
+
+        return 1;
+    }
+
+    // Ironclad fights <enemy>
+    if (n >= 3 &&
+        strcmp(tokens[0], "Ironclad") == 0 &&
+        strcmp(tokens[1], "fights") == 0) {
+
+        char enemy_name[MAX_NAME_LENGTH];
+
+        if (!is_valid_name(local_line, 2, n - 1)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(enemy_name, MAX_NAME_LENGTH, tokens, 2, n - 1)) {
+            return 0;
+        }
+
+        if (can_defeat_enemy(state, enemy_name)) {
+            apply_fight_victory_effects(state, enemy_name);
+            printf("Ironclad defeats %s\n", enemy_name);
+        } else {
+            state->current_hp -= 15;
+            if (state->current_hp < 0) {
+                state->current_hp = 0;
+            }
+
+            printf("Ironclad is outmatched and flees with %d hp remaining\n",
+                state->current_hp);
+        }
+
+        return 1;
+    }
+
+
+
+    // Ironclad discards potion <potion>
+    if (n >= 4 &&
+        strcmp(tokens[0], "Ironclad") == 0 &&
+        strcmp(tokens[1], "discards") == 0 &&
+        strcmp(tokens[2], "potion") == 0) {
+
+        char potion_name[MAX_NAME_LENGTH];
+
+        if (!is_valid_name(local_line, 3, n - 1)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(potion_name, MAX_NAME_LENGTH, tokens, 3, n - 1)) {
+            return 0;
+        }
+
+        if (discard_potion_copy(state, potion_name)) {
+            printf("Potion discarded: %s\n", potion_name);
+        } else {
+            printf("Potion not found: %s\n", potion_name);
+        }
+
+        return 1;
+    }
+
+    // Ironclad sells card <card> for <number> gold
+    if (n >= 7 &&
+        strcmp(tokens[0], "Ironclad") == 0 &&
+        strcmp(tokens[1], "sells") == 0 &&
+        strcmp(tokens[2], "card") == 0 &&
+        strcmp(tokens[n - 3], "for") == 0 &&
+        strcmp(tokens[n - 1], "gold") == 0) {
+
+        char card_name[MAX_NAME_LENGTH];
+        int price;
+
+        if (!is_valid_name(local_line, 3, n - 4)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 3, n - 4)) {
+            return 0;
+        }
+
+        if (!is_positive_integer(tokens[n - 2])) {
+            return 0;
+        }
+
+        price = atoi(tokens[n - 2]);
+
+        if (remove_card_copy(state, card_name)) {
+            state->gold += price;
+            printf("Card sold: %s\n", card_name);
+        } else {
+            printf("Card not found: %s\n", card_name);
+        }
+
+        return 1;
+    }
+
+    // Ironclad sells upgraded card <card> for <number> gold
+    if (n >= 8 &&
+        strcmp(tokens[0], "Ironclad") == 0 &&
+        strcmp(tokens[1], "sells") == 0 &&
+        strcmp(tokens[2], "upgraded") == 0 &&
+        strcmp(tokens[3], "card") == 0 &&
+        strcmp(tokens[n - 3], "for") == 0 &&
+        strcmp(tokens[n - 1], "gold") == 0) {
+
+        char card_name[MAX_NAME_LENGTH];
+        int price;
+
+        if (!is_valid_name(local_line, 4, n - 4)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(card_name, MAX_NAME_LENGTH, tokens, 4, n - 4)) {
+            return 0;
+        }
+
+        if (!is_positive_integer(tokens[n - 2])) {
+            return 0;
+        }
+
+        price = atoi(tokens[n - 2]);
+
+        if (remove_upgraded_card_copy(state, card_name)) {
+            state->gold += price;
+            printf("Upgraded card sold: %s\n", card_name);
+        } else {
+            printf("Upgraded card not found: %s\n", card_name);
+        }
+
+        return 1;
+    }
+
+    // Ironclad sells potion <potion> for <number> gold
+    if (n >= 7 &&
+        strcmp(tokens[0], "Ironclad") == 0 &&
+        strcmp(tokens[1], "sells") == 0 &&
+        strcmp(tokens[2], "potion") == 0 &&
+        strcmp(tokens[n - 3], "for") == 0 &&
+        strcmp(tokens[n - 1], "gold") == 0) {
+
+        char potion_name[MAX_NAME_LENGTH];
+        int price;
+
+        if (!is_valid_name(local_line, 3, n - 4)) {
+            return 0;
+        }
+
+        if (!join_tokens_range(potion_name, MAX_NAME_LENGTH, tokens, 3, n - 4)) {
+            return 0;
+        }
+
+        if (!is_positive_integer(tokens[n - 2])) {
+            return 0;
+        }
+
+        price = atoi(tokens[n - 2]);
+
+        if (discard_potion_copy(state, potion_name)) {
+            state->gold += price;
+            printf("Potion sold: %s\n", potion_name);
+        } else {
+            printf("Potion not found: %s\n", potion_name);
+        }
+
+        return 1;
+    }
+
+
+
+    
 
 
     // QUERY BRANCHES
@@ -741,17 +994,43 @@ int execute_line(GameState *state, const char *line) {
         strcmp(tokens[3], "against") == 0 &&
         strcmp(tokens[n - 1], "?") == 0) {
 
-        char enemy_name[MAX_NAME_LEN];
+        char enemy_name[MAX_NAME_LENGTH];
 
         if (!is_valid_name(local_line, 4, n - 2)) {
             return 0;
         }
 
-        if (!join_tokens_range(enemy_name, MAX_NAME_LEN, tokens, 4, n - 2)) {
+        if (!join_tokens_range(enemy_name, MAX_NAME_LENGTH, tokens, 4, n - 2)) {
             return 0;
         }
 
         print_effective_against(state, enemy_name);
+        return 1;
+    }
+
+
+    // Exhausts ?
+    if (n == 2 &&
+        strcmp(tokens[0], "Exhausts") == 0 &&
+        strcmp(tokens[1], "?") == 0) {
+
+        print_exhausts(state);
+        return 1;
+    }
+
+
+    // Defeated <enemy> ?
+    if (n >= 3 &&
+        strcmp(tokens[0], "Defeated") == 0 &&
+        strcmp(tokens[n-1], "?") == 0) {
+
+        char enemy[MAX_NAME_LENGTH];
+
+        if (!is_valid_name(local_line, 1, n - 2)) return 0;
+        
+        if (!join_tokens_range(enemy, MAX_NAME_LENGTH, tokens, 1, n - 2)) return 0;
+
+        printf("%d\n", defeated_count_of(state, enemy));
         return 1;
     }
 

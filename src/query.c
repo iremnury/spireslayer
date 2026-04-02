@@ -4,14 +4,14 @@
 #include "constants.h"
 
 typedef struct {
-    char name[MAX_NAME_LEN];
+    char name[MAX_NAME_LENGTH];
     int count;
     int upgraded;
     int exhaust;
 } DeckQueryEntry;
 
 
-#define MAX_EFFECTIVE_ENTRY_LEN (MAX_NAME_LEN + 16)
+#define MAX_EFFECTIVE_ENTRY_LEN (MAX_NAME_LENGTH + 16)
 
 static void sort_effective_entries(char arr[][MAX_EFFECTIVE_ENTRY_LEN], int n) {
     int i, j;
@@ -29,9 +29,9 @@ static void sort_effective_entries(char arr[][MAX_EFFECTIVE_ENTRY_LEN], int n) {
 }
 
 
-static void sort_strings(char arr[][MAX_NAME_LEN], int n) {
+static void sort_strings(char arr[][MAX_NAME_LENGTH], int n) {
     int i, j;
-    char temp[MAX_NAME_LEN];
+    char temp[MAX_NAME_LENGTH];
 
     for (i = 0; i < n - 1; i++) {
         for (j = i + 1; j < n; j++) {
@@ -115,7 +115,7 @@ void print_deck(const GameState *state) {
 }
 
 void print_relics(const GameState *state) {
-    char names[MAX_ENTRIES][MAX_NAME_LEN];
+    char names[MAX_ENTRIES][MAX_NAME_LENGTH];
     int i;
 
     if (state->relic_count == 0) {
@@ -200,6 +200,31 @@ void print_effective_against(const GameState *state, const char *enemy) {
             printf(", ");
         }
         printf("%s", entries[i]);
+    }
+
+    printf("\n");
+}
+
+
+void print_exhausts(const GameState *state) {
+    int i;
+
+    if (state->exhaust_count == 0) {
+        printf("None\n");
+        return;
+    }
+
+    char names[MAX_ENTRIES][MAX_NAME_LENGTH];
+
+    for (i = 0; i < state->exhaust_count; i++) {
+        strcpy(names[i], state->exhausts[i].name);
+    }
+
+    sort_strings(names, state->exhaust_count);
+
+    for (i = 0; i < state->exhaust_count; i++) {
+        if (i > 0) printf(", ");
+        printf("%s", names[i]);
     }
 
     printf("\n");
