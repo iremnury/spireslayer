@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "query.h"
 #include "constants.h"
 
@@ -9,7 +10,6 @@ typedef struct {
     int upgraded;
     int exhaust;
 } DeckQueryEntry;
-
 
 #define MAX_EFFECTIVE_ENTRY_LEN (MAX_NAME_LENGTH + 16)
 
@@ -28,7 +28,6 @@ static void sort_effective_entries(char arr[][MAX_EFFECTIVE_ENTRY_LEN], int n) {
     }
 }
 
-
 static void sort_strings(char arr[][MAX_NAME_LENGTH], int n) {
     int i, j;
     char temp[MAX_NAME_LENGTH];
@@ -43,8 +42,6 @@ static void sort_strings(char arr[][MAX_NAME_LENGTH], int n) {
         }
     }
 }
-
-
 
 static void sort_deck_entries(DeckQueryEntry arr[], int n) {
     int i, j;
@@ -63,12 +60,28 @@ static void sort_deck_entries(DeckQueryEntry arr[], int n) {
     }
 }
 
-
-
 void print_deck(const GameState *state) {
-    DeckQueryEntry entries[MAX_ENTRIES * 2];
+    DeckQueryEntry *entries; //⭐️
     int entry_count = 0;
     int i;
+
+
+    //⭐️
+    int max_entries;
+
+    if (state->card_count == 0) {
+        printf("None\n");
+        return;
+    }
+
+    max_entries = state->card_count * 2;
+    entries = malloc(max_entries * sizeof(DeckQueryEntry));
+    if (entries == NULL) {
+        return;
+    }
+
+
+
 
     for (i = 0; i < state->card_count; i++) {
         if (state->cards[i].base_count > 0) {
@@ -90,6 +103,7 @@ void print_deck(const GameState *state) {
 
     if (entry_count == 0) {
         printf("None\n");
+        free(entries); //⭐️
         return;
     }
 
@@ -112,14 +126,20 @@ void print_deck(const GameState *state) {
     }
 
     printf("\n");
+    free(entries);
 }
 
 void print_relics(const GameState *state) {
-    char names[MAX_ENTRIES][MAX_NAME_LENGTH];
+    char (*names)[MAX_NAME_LENGTH]; //⭐️
     int i;
 
     if (state->relic_count == 0) {
         printf("None\n");
+        return;
+    }
+
+    names = malloc(state->relic_count * sizeof(*names)); //⭐️
+    if (names == NULL) {
         return;
     }
 
@@ -137,10 +157,11 @@ void print_relics(const GameState *state) {
     }
 
     printf("\n");
+    free(names);
 }
 
 void print_potions(const GameState *state) {
-    PotionEntry temp[MAX_ENTRIES];
+    PotionEntry temp[3];
     int count = 0;
     int i, j;
     PotionEntry swap;
@@ -179,7 +200,7 @@ void print_potions(const GameState *state) {
 
 void print_effective_against(const GameState *state, const char *enemy) {
     int idx = find_codex_index(state, enemy);
-    char entries[MAX_COUNTERS][MAX_EFFECTIVE_ENTRY_LEN];
+    char (*entries)[MAX_EFFECTIVE_ENTRY_LEN]; //⭐️
     int i;
 
     if (idx == -1) {
@@ -187,8 +208,13 @@ void print_effective_against(const GameState *state, const char *enemy) {
         return;
     }
 
+    entries = malloc(state->codex[idx].counter_count * sizeof(*entries)); //⭐️
+    if (entries == NULL) {
+        return;
+    }
+
     for (i = 0; i < state->codex[idx].counter_count; i++) {
-        snprintf(entries[i], sizeof(entries[i]), "%s %s",
+        snprintf(entries[i], MAX_EFFECTIVE_ENTRY_LEN, "%s %s",
                  state->codex[idx].counters[i].type,
                  state->codex[idx].counters[i].name);
     }
@@ -203,10 +229,11 @@ void print_effective_against(const GameState *state, const char *enemy) {
     }
 
     printf("\n");
+    free(entries);
 }
 
-
 void print_exhausts(const GameState *state) {
+    char (*names)[MAX_NAME_LENGTH]; //⭐️
     int i;
 
     if (state->exhaust_count == 0) {
@@ -214,7 +241,10 @@ void print_exhausts(const GameState *state) {
         return;
     }
 
-    char names[MAX_ENTRIES][MAX_NAME_LENGTH];
+    names = malloc(state->exhaust_count * sizeof(*names));
+    if (names == NULL) {
+        return;
+    }
 
     for (i = 0; i < state->exhaust_count; i++) {
         strcpy(names[i], state->exhausts[i].name);
@@ -223,10 +253,16 @@ void print_exhausts(const GameState *state) {
     sort_strings(names, state->exhaust_count);
 
     for (i = 0; i < state->exhaust_count; i++) {
-        if (i > 0) printf(", ");
+        if (i > 0) {
+            printf(", ");
+        }
         printf("%s", names[i]);
     }
 
     printf("\n");
+    free(names);
 }
+
+
+
 
