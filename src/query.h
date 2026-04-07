@@ -10,4 +10,3 @@ void print_effective_against(const GameState *state, const char *enemy);
 void print_exhausts(const GameState *state);
 
 #endif
-

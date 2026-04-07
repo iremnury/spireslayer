@@ -4,7 +4,8 @@
 
 static int has_available_counter(const GameState *state, const CounterEntry *counter) {
     if (strcmp(counter->type, "card") == 0) {
-        return total_card_count(state, counter->name) + total_upgraded_card_count(state, counter->name) > 0;
+        return total_card_count(state, counter->name) +
+               total_upgraded_card_count(state, counter->name) > 0;
     }
 
     if (strcmp(counter->type, "relic") == 0) {
@@ -47,7 +48,8 @@ void apply_fight_victory_effects(GameState *state, const char *enemy) {
     for (i = 0; i < state->codex[codex_idx].counter_count; i++) {
         CounterEntry *counter = &state->codex[codex_idx].counters[i];
 
-        if (strcmp(counter->type, "potion") == 0 && potion_count(state, counter->name) > 0) {
+        if (strcmp(counter->type, "potion") == 0 &&
+            potion_count(state, counter->name) > 0) {
             discard_potion_copy(state, counter->name);
         }
     }
@@ -56,11 +58,13 @@ void apply_fight_victory_effects(GameState *state, const char *enemy) {
     for (i = 0; i < state->codex[codex_idx].counter_count; i++) {
         CounterEntry *counter = &state->codex[codex_idx].counters[i];
 
-        if (strcmp(counter->type, "card") == 0 && is_exhaust_card(state, counter->name) && total_card_count(state, counter->name) + total_upgraded_card_count(state, counter->name) > 0) {
+        if (strcmp(counter->type, "card") == 0 &&
+            is_exhaust_card(state, counter->name) &&
+            total_card_count(state, counter->name) +
+            total_upgraded_card_count(state, counter->name) > 0) {
             remove_any_card_copy_prefer_base(state, counter->name);
         }
     }
 
     increment_defeated(state, enemy);
 }
-

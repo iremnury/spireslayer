@@ -1,47 +1,95 @@
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
+#include "state.h"
 #include "query.h"
 #include "constants.h"
 
+
+
 typedef struct {
-    char name[MAX_NAME_LENGTH];
+    char *name;
     int count;
     int upgraded;
     int exhaust;
 } DeckQueryEntry;
 
-#define MAX_EFFECTIVE_ENTRY_LEN (MAX_NAME_LENGTH + 16)
 
-static void sort_effective_entries(char arr[][MAX_EFFECTIVE_ENTRY_LEN], int n) {
+
+static void sort_effective_entries(char **arr, int n) {
     int i, j;
-    char temp[MAX_EFFECTIVE_ENTRY_LEN];
+    char *temp;
 
     for (i = 0; i < n - 1; i++) {
         for (j = i + 1; j < n; j++) {
             if (strcmp(arr[i], arr[j]) > 0) {
-                strcpy(temp, arr[i]);
-                strcpy(arr[i], arr[j]);
-                strcpy(arr[j], temp);
+                temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
             }
         }
     }
 }
 
-static void sort_strings(char arr[][MAX_NAME_LENGTH], int n) {
+void print_effective_against(const GameState *state, const char *enemy) {
+    int idx = find_codex_index(state, enemy);
+    char **entries;
+    int i;
+
+    if (idx == -1) {
+        printf("No codex data for %s\n", enemy);
+        return;
+    }
+
+    entries = malloc(state->codex[idx].counter_count * sizeof(char *));
+    if (entries == NULL) return;
+
+    for (i = 0; i < state->codex[idx].counter_count; i++) {
+        entries[i] = malloc(strlen(state->codex[idx].counters[i].type) +
+                            strlen(state->codex[idx].counters[i].name) + 2);
+        if (entries[i] == NULL) {
+            while (--i >= 0) free(entries[i]);
+            free(entries);
+            return;
+        }
+        snprintf(entries[i], strlen(state->codex[idx].counters[i].type) +
+                     strlen(state->codex[idx].counters[i].name) + 2,
+         "%s %s",
+         state->codex[idx].counters[i].type,
+         state->codex[idx].counters[i].name);
+    }
+
+    sort_effective_entries(entries, state->codex[idx].counter_count);
+
+    for (i = 0; i < state->codex[idx].counter_count; i++) {
+        if (i > 0) printf(", ");
+        printf("%s", entries[i]);
+    }
+    printf("\n");
+
+    for (i = 0; i < state->codex[idx].counter_count; i++)
+        free(entries[i]);
+    free(entries);
+}
+
+
+
+static void sort_strings(char **arr, int n) {
     int i, j;
-    char temp[MAX_NAME_LENGTH];
+    char *temp;
 
     for (i = 0; i < n - 1; i++) {
         for (j = i + 1; j < n; j++) {
             if (strcmp(arr[i], arr[j]) > 0) {
-                strcpy(temp, arr[i]);
-                strcpy(arr[i], arr[j]);
-                strcpy(arr[j], temp);
+                temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
             }
         }
     }
 }
+
+
 
 static void sort_deck_entries(DeckQueryEntry arr[], int n) {
     int i, j;
@@ -60,31 +108,32 @@ static void sort_deck_entries(DeckQueryEntry arr[], int n) {
     }
 }
 
+
+
 void print_deck(const GameState *state) {
-    DeckQueryEntry *entries; //⭐️
+    DeckQueryEntry *entries; 
     int entry_count = 0;
     int i;
-
-
-    //⭐️
-    int max_entries;
 
     if (state->card_count == 0) {
         printf("None\n");
         return;
     }
 
-    max_entries = state->card_count * 2;
-    entries = malloc(max_entries * sizeof(DeckQueryEntry));
+    
+    entries = malloc(state->card_count * 2 * sizeof(DeckQueryEntry));
     if (entries == NULL) {
         return;
     }
 
-
-
-
     for (i = 0; i < state->card_count; i++) {
         if (state->cards[i].base_count > 0) {
+            entries[entry_count].name = malloc(strlen(state->cards[i].name) + 1);
+            if (entries[entry_count].name == NULL) {
+                while (--entry_count >= 0) free(entries[entry_count].name);
+                free(entries);
+                return;
+            }
             strcpy(entries[entry_count].name, state->cards[i].name);
             entries[entry_count].count = state->cards[i].base_count;
             entries[entry_count].upgraded = 0;
@@ -93,6 +142,12 @@ void print_deck(const GameState *state) {
         }
 
         if (state->cards[i].upgraded_count > 0) {
+            entries[entry_count].name = malloc(strlen(state->cards[i].name) + 1);
+            if (entries[entry_count].name == NULL) {
+                while (--entry_count >= 0) free(entries[entry_count].name);
+                free(entries);
+                return;
+            }
             strcpy(entries[entry_count].name, state->cards[i].name);
             entries[entry_count].count = state->cards[i].upgraded_count;
             entries[entry_count].upgraded = 1;
@@ -103,7 +158,7 @@ void print_deck(const GameState *state) {
 
     if (entry_count == 0) {
         printf("None\n");
-        free(entries); //⭐️
+        free(entries); 
         return;
     }
 
@@ -124,13 +179,15 @@ void print_deck(const GameState *state) {
             printf("*");
         }
     }
-
     printf("\n");
+
+    for (i = 0; i < entry_count; i++) free(entries[i].name);
     free(entries);
 }
 
+
 void print_relics(const GameState *state) {
-    char (*names)[MAX_NAME_LENGTH]; //⭐️
+    char **names;
     int i;
 
     if (state->relic_count == 0) {
@@ -138,12 +195,20 @@ void print_relics(const GameState *state) {
         return;
     }
 
-    names = malloc(state->relic_count * sizeof(*names)); //⭐️
+
+    names = malloc(state->relic_count * sizeof(char *)); 
+    
     if (names == NULL) {
         return;
     }
 
     for (i = 0; i < state->relic_count; i++) {
+        names[i] = malloc(strlen(state->relics[i].name) + 1);
+        if (names[i] == NULL) {
+            while (--i >= 0) free(names[i]);
+            free(names);
+            return;
+        }
         strcpy(names[i], state->relics[i].name);
     }
 
@@ -157,6 +222,7 @@ void print_relics(const GameState *state) {
     }
 
     printf("\n");
+    for (i = 0; i < state->relic_count; i++) free(names[i]);
     free(names);
 }
 
@@ -198,42 +264,12 @@ void print_potions(const GameState *state) {
     printf("\n");
 }
 
-void print_effective_against(const GameState *state, const char *enemy) {
-    int idx = find_codex_index(state, enemy);
-    char (*entries)[MAX_EFFECTIVE_ENTRY_LEN]; //⭐️
-    int i;
 
-    if (idx == -1) {
-        printf("No codex data for %s\n", enemy);
-        return;
-    }
 
-    entries = malloc(state->codex[idx].counter_count * sizeof(*entries)); //⭐️
-    if (entries == NULL) {
-        return;
-    }
 
-    for (i = 0; i < state->codex[idx].counter_count; i++) {
-        snprintf(entries[i], MAX_EFFECTIVE_ENTRY_LEN, "%s %s",
-                 state->codex[idx].counters[i].type,
-                 state->codex[idx].counters[i].name);
-    }
-
-    sort_effective_entries(entries, state->codex[idx].counter_count);
-
-    for (i = 0; i < state->codex[idx].counter_count; i++) {
-        if (i > 0) {
-            printf(", ");
-        }
-        printf("%s", entries[i]);
-    }
-
-    printf("\n");
-    free(entries);
-}
 
 void print_exhausts(const GameState *state) {
-    char (*names)[MAX_NAME_LENGTH]; //⭐️
+    char **names;
     int i;
 
     if (state->exhaust_count == 0) {
@@ -241,28 +277,29 @@ void print_exhausts(const GameState *state) {
         return;
     }
 
-    names = malloc(state->exhaust_count * sizeof(*names));
+    names = malloc(state->exhaust_count * sizeof(char *));
     if (names == NULL) {
         return;
     }
 
     for (i = 0; i < state->exhaust_count; i++) {
+        names[i] = malloc(strlen(state->exhausts[i].name) + 1);
+        if (names[i] == NULL) {
+            while (--i >= 0) free(names[i]);
+            free(names);
+            return;
+        }
         strcpy(names[i], state->exhausts[i].name);
     }
 
     sort_strings(names, state->exhaust_count);
 
     for (i = 0; i < state->exhaust_count; i++) {
-        if (i > 0) {
-            printf(", ");
-        }
+        if (i > 0) printf(", ");
         printf("%s", names[i]);
     }
 
     printf("\n");
+    for (i = 0; i < state->exhaust_count; i++) free(names[i]);
     free(names);
 }
-
-
-
-

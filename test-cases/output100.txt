@@ -1,0 +1,63 @@
+» NONE
+» None
+» None
+» Gold obtained
+» 9
+» Potion obtained: Fire Potion
+» Potion obtained: Weak Potion
+» Potion obtained: Swift Potion
+» 1 Fire Potion, 1 Swift Potion, 1 Weak Potion
+» Potion discarded: Fire Potion
+» 1 Swift Potion, 1 Weak Potion
+» Potion obtained: Smoke Bomb
+» 1 Smoke Bomb, 1 Swift Potion, 1 Weak Potion
+» Codex entry created: Lagavulin
+» Codex entry updated: Lagavulin
+» Codex entry updated: Lagavulin
+» Effectiveness already noted
+» potion Smoke Bomb, potion Weak Potion, relic Anchor
+» Relic obtained: Anchor
+» Anchor
+» 9
+» Already has relic: Anchor
+» 9
+» Ironclad defeats Lagavulin
+» 1 Swift Potion
+» 1
+» Card added: Bash
+» Card added: Bash
+» Card upgraded: Bash
+» Card marked as exhaust: Bash
+» 1 Bash*, 1 Bash+*
+» Codex entry created: Gremlin Nob
+» Ironclad defeats Gremlin Nob
+» 1 Bash+*
+» 1
+» Bash
+» Ironclad defeats Gremlin Nob
+» None
+» Bash
+» 2
+» 0
+» 0
+» 80/80
+» Ironclad is outmatched and flees with 65 hp remaining
+» 9
+» 65/80
+» Ironclad heals to 80
+» 80/80
+» Max health increased to 90
+» 80/90
+» Ironclad heals to 90
+» 90/90
+» Ironclad health drops to 0
+» 0/90
+» Ironclad heals to 1
+» 1/90
+» INVALID
+» INVALID
+» INVALID
+» INVALID
+» INVALID
+» INVALID
+» INVALID

@@ -1,4 +1,5 @@
 #include <string.h>
+#include <stdlib.h> 
 #include <ctype.h>
 #include "parser.h"
 #include "state.h"
@@ -10,8 +11,7 @@ static const char *reserved_keywords[] = {
     "learns", "is", "effective", "against", "fights", "heals", "takes",
     "damage", "discards", "sells", "marks", "as", "exhaust", "Total",
     "Floor", "Where", "Deck", "size", "Relics", "Potions", "What",
-    "Defeated", "Health", "Exhausts", "Exit"
-};
+    "Defeated", "Health", "Exhausts", "Exit"};
     
 
 static const int reserved_count = sizeof(reserved_keywords) / sizeof(reserved_keywords[0]);
@@ -41,36 +41,61 @@ void trim_spaces(char *line) {
     strcpy(line, temp);
 }
 
-int tokenize(const char *line, char tokens[][MAX_TOKEN_LENGTH], int max_tokens) {
+
+int tokenize(const char *line, char **tokens, int max_tokens) {
     int count = 0;
     int i = 0;
 
     while (line[i] != '\0') {
-        while (line[i] == ' ') {
-            i++;
-        }
-
-        if (line[i] == '\0') {
-            break;
-        }
+        while (line[i] == ' ') i++;
+        if (line[i] == '\0') break;
 
         if (count >= max_tokens) {
+            while (--count >= 0) free(tokens[count]);
             return -1;
         }
 
-        int j = 0;
-        while (line[i] != '\0' && line[i] != ' ') {
-            if (j < MAX_TOKEN_LENGTH - 1) {
-                tokens[count][j++] = line[i];
-            }
-            i++;
+        int start = i;
+        while (line[i] != '\0' && line[i] != ' ') i++;
+        int len = i - start;
+
+        tokens[count] = malloc(len + 1);
+        if (tokens[count] == NULL) {
+            while (--count >= 0) free(tokens[count]);
+            return -1;
         }
 
-        tokens[count][j] = '\0';
+        memcpy(tokens[count], line + start, len);
+        tokens[count][len] = '\0';
         count++;
     }
 
     return count;
+}
+
+
+int join_tokens_range(char *dest, int dest_size, char **tokens, int start, int end) {
+    int i;
+    int first = 1;
+    dest[0] = '\0';
+
+    if (start > end) return 0;
+
+    for (i = start; i <= end; i++) {
+        if (!is_plain_alpha_word(tokens[i])) return 0;
+        if (is_reserved_word(tokens[i])) return 0;
+
+        if (!first) {
+            if ((int)strlen(dest) + 1 >= dest_size) return 0;
+            strcat(dest, " ");
+        }
+
+        if ((int)strlen(dest) + (int)strlen(tokens[i]) >= dest_size) return 0;
+        strcat(dest, tokens[i]);
+        first = 0;
+    }
+
+    return 1;
 }
 
 int is_positive_integer(const char *s) {
@@ -124,37 +149,7 @@ int is_plain_alpha_word(const char *word) {
     return 1;
 }
 
-int join_tokens_range(char *dest, int dest_size, char tokens[][MAX_TOKEN_LENGTH], int start, int end) {
-    int i;
-    int first = 1;
-    dest[0] = '\0';
 
-    if (start > end) return 0;
-
-    for (i = start; i <= end; i++) {
-        if (!is_plain_alpha_word(tokens[i])) {
-            return 0;
-        }
-
-        if (is_reserved_word(tokens[i])) {
-            return 0;
-        }
-
-        if (!first) {
-            if ((int)strlen(dest) + 1 >= dest_size) return 0;
-            strcat(dest, " ");
-        }
-
-        if ((int)strlen(dest) + (int)strlen(tokens[i]) >= dest_size) {
-            return 0;
-        }
-
-        strcat(dest, tokens[i]);
-        first = 0;
-    }
-
-    return 1;
-}
 
 int is_valid_name(const char *line, int start_token, int end_token) {
     int i = 0;
@@ -194,5 +189,3 @@ int is_valid_name(const char *line, int start_token, int end_token) {
 
     return 1;
 }
-
-

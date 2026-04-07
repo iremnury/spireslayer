@@ -6,4 +6,3 @@
 int execute_line(GameState *state, const char *line);
 
 #endif
-

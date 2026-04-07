@@ -26,10 +26,10 @@ int main(void) {
         }
 
         if (!execute_line(&state, line)) {
-            printf("INVALID\n");
+            printf("» INVALID\n");
         }
     }
-
+    
     free_game_state(&state);
     return 0;
 }

@@ -1,25 +1,72 @@
-Ironclad gains gold 10
-Ironclad gains 0 gold
-Ironclad buys card Bash for -5 gold
-Total gold
-Total gold?
-Defeated Gremlin Nob
-Ironclad fights Gremlin_Nob
-Ironclad heals 0 hp
-Ironclad takes -3 damage
-Ironclad sells relic Anchor for 50 gold
-Health
-Deck size
-Ironclad marks card Bash as Exhaust
-Ironclad marks relic Anchor as exhaust
-Ironclad gains 5 hp
-Ironclad gains 5 max gold
-Ironclad gains 5 gold extra
-ironclad gains 5 gold
-Ironclad gains 007 gold
-Ironclad gains card
-Ironclad fights
-Ironclad enters Dungeon room
-Ironclad buys card Bash for gold
-Exit now
+Where ?
+Floor ?
+Relics ?
+Deck ?
+Potions ?
+Exhausts ?
+Ironclad gains 50 gold
+Total gold ?
+Ironclad buys card Bash for 5 gold
+Ironclad buys card Bash for 5 gold
+Ironclad buys card Defend for 7 gold
+Ironclad buys potion Fire Potion for 6 gold
+Ironclad buys potion Weak Potion for 6 gold
+Ironclad buys potion Swift Potion for 6 gold
+Total gold ?
+Deck ?
+Potions ?
+Ironclad buys potion Smoke Bomb for 1 gold
+Ironclad gains relic Anchor
+Ironclad gains relic Anchor
+Relics ?
+Ironclad learns potion Fire Potion is effective against Gremlin Nob
+Ironclad learns relic Anchor is effective against Gremlin Nob
+Ironclad learns card Bash is effective against Gremlin Nob
+What is effective against Gremlin Nob ?
+Ironclad marks card Bash as exhaust
+Exhausts ?
+Ironclad fights Gremlin Nob
+Potions ?
+Deck ?
+Defeated Gremlin Nob ?
+Ironclad upgrades card Bash
+Deck ?
+Ironclad fights Gremlin Nob
+Potions ?
+Deck ?
+Defeated Gremlin Nob ?
+Ironclad discards potion Weak Potion
+Ironclad gains potion Smoke Bomb
+Potions ?
+Ironclad learns potion Smoke Bomb is effective against Lagavulin
+Ironclad fights Lagavulin
+Potions ?
+Defeated Lagavulin ?
+Ironclad enters Shop room
+Ironclad enters Rest room
+Ironclad enters Boss room
+Where ?
+Floor ?
+Ironclad takes 30 damage
+Health ?
+Ironclad heals 15 hp
+Health ?
+Ironclad gains 20 max hp
+Health ?
+Ironclad heals 100 hp
+Health ?
+Total card Bash ?
+Total upgraded card Bash ?
+Deck size ?
+Ironclad removes upgraded card Bash
+Deck ?
+Total card Bash ?
+Total upgraded card Bash ?
+Deck size ?
+Ironclad removes card Bash
+Ironclad removes card Bash
+Ironclad removes upgraded card Bash
+Deck ?
+Exhausts ?
+Health ?
 Exit

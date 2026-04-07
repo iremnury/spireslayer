@@ -1,9 +1,0 @@
-Card added: Bash
-Codex entry created: Gremlin Nob
-Gold obtained
-Ironclad defeats Gremlin Nob and gains 7 gold
-17
-1
-Ironclad is outmatched and flees with 65 hp remaining
-17
-65/80

@@ -1,7 +1,0 @@
-Total card Bash ?
-Total upgraded card Bash ?
-Deck size ?
-Exhausts ?
-Relics ?
-Potions ?
-Exit

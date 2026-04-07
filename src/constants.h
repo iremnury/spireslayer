@@ -2,14 +2,10 @@
 
 
 #define MAX_LINE_LENGTH 1024
-#define MAX_TOKENS 128
-#define MAX_TOKEN_LENGTH 128
-#define MAX_ENTRIES 256
-#define MAX_NAME_LENGTH 128
-#define MAX_COUNTERS 128
 
+#define MAX_TOKENS 512
 
+#define INITIAL_CAPACITY 8
 
 
 #endif
-
