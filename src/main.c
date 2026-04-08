@@ -14,7 +14,6 @@ int main(void) {
 
     while (1) {
         // print prompt before every command
-        printf(">> ");
         fflush(stdout);
 
         // stop cleanly on eof
