@@ -6,6 +6,7 @@
 \usepackage{listings}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\definecolor{darkgreen}{rgb}{0.0, 0.5, 0.0}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.6em}
@@ -28,8 +29,8 @@
 \large CMPE 230 Systems Programming -- Spring 2026}
 
 \author{
-Student 1 Name, Student 1 ID \\
-Student 2 Name, Student 2 ID
+İremnur Yıldız, 2023400216\\
+Ceren Öztan, 2023400288
 }
 
 \date{\today}
@@ -38,186 +39,494 @@ Student 2 Name, Student 2 ID
 
 \maketitle
 
-\section*{Report Guidelines}
-
-This report should explain \textbf{your implementation decisions}, not repeat the assignment handout.
-
-Be specific. Instead of writing general statements about C or programming, describe the \textbf{actual design choices you made} in your program.
-
-Useful writing tips:
-\begin{itemize}[leftmargin=1.5em]
-\item Refer to your data structures and helper functions.
-\item Explain tricky cases or design tradeoffs.
-\item Use short examples from your implementation or tests.
-\end{itemize}
-
 \section{Project Overview}
 
-Briefly describe the overall structure of your program.
+This project is a C-based interpreter version of the spireslayer game. The program keeps track of the Ironclad’s run through commands entered from the terminal. It reads one line at a time from given input and decides whether that line is a valid command or query. Then it updates the game state if needed and lastly prints the correct output. We structured it around a loop so each input line is handled independently, but the overall state is preserved across the whole run.
 
-You may discuss:
-\begin{itemize}[leftmargin=1.5em]
-\item what the program does,
-\item what the persistent state of the program is,
-\item what design priorities shaped your implementation (simplicity, validation, modularity, debugging, etc.).
-\end{itemize}
+The persistent state of the program is all information that is kept throughout execution. In this project, these are the player’s resources, progression, and all stored game-related data such as gold, health, floor progression, current room, deck contents, relics, potions, codex entries, defeated enemies, and exhaust-marked cards. We kept all of these under one main state object because it made function calls easier, since most helper functions only need a pointer to GameState
+
+When designing the program, our main priorities were validation, modularity, and state consistency. Since the input and output format of the assignment is very strict, we tried to make sure each command is validated before any state change. We also separated the code into different parts such as parsing, execution, state updates, queries, and fight logic, which made the program easier to organize and debug.
+
+Another thing we tried to do was keeping the code simple. But in general, safety was the most important thing for us rather than keeping the code minimal. In some places we even added extra checks, especially in the dynamic memory part. For example before continuing, we checked whether malloc or realloc returned NULL twice in some places. That made the implementation a bit longer but it also made it safer.
+
+Overall, the project was very helpful to learn core C topics. In the following sections, we explained the main implementation details and our design choices.
+
 
 \section{Interpreter Design}
 
-Explain the overall design of your interpreter.
+We designed the interpreter as a loop-based command processor. It reads one line at a time and if the command is valid, it updates the game state or answers a query. 
+
+Main responsibilities of the interpreter:
+\begin{itemize}
+\item reading and normalizing input
+\item parsing and validating commands
+\item storing persistent game state
+\item executing state-changing commands
+\item answering queries and formatting output
+\end{itemize}
 
 \subsection{Input Handling and Parsing}
 
-Describe how one input line is processed.
+Each iteration of the main loop reads a single line from input using fgets. The line is stored in a fixed-size buffer which is MAX\_LINE\_LENGTH + 2 bytes. MAX\_LINE\_LENGTH is given 1024 in the assignment description but we used 2 bytes larger buffer than it for safety.
 
-Possible points:
-\begin{itemize}[leftmargin=1.5em]
-\item how input lines are read,
-\item how commands are recognized,
-\item how the program checks whether a line fully matches the grammar,
-\item how invalid commands are detected.
+After the line is read, it goes through a small normalization stage before any parsing happens. 
+
+The normalization stage consists of two steps:
+\begin{itemize}
+\item \verb|chomp_newline| removes the trailing newline character if it exists.
+\item \verb|trim_spaces| removes leading and trailing whitespace.
 \end{itemize}
 
+After normalization, the line is passed to execute\_line in execute.c. The first thing that function does is break the line into tokens using the tokenize function in parser.c.
+
+\subsubsection*{\textbf{Tokenization}}
+
+Tokenize processes the line and stores every word in a token array. 
+
+For example, after tokenization, a command like
+\begin{verbatim}
+Ironclad gains 10 gold
+\end{verbatim}
+becomes
+
+\begin{itemize}
+\item tokens[0] = "Ironclad"
+\item tokens[1] = "gains"
+\item tokens[2] = "10"
+\item tokens[3] = "gold"
+\end{itemize}
+
+We choose this approach to match command patterns.
+
+\subsubsection*{\textbf{Command recognition}}
+
+Commands are recognized inside execute\_line using if blocks. Each block checks a combination of token count, fixed keyword positions and whether variable parts are valid.
+
+For example, for the previous command
+
+\begin{itemize}
+\item n == 4
+\item tokens[0] == "Ironclad"
+\item tokens[1] == "gains"
+\item tokens[3] == “gold"
+\end{itemize}
+
+For more complex commands, it can search for a keyword such as against, then interprets the tokens around it. Because both the card name and enemy name may contain multiple words. For example:
+
+\begin{verbatim}
+Ironclad learns card Bash is effective against Gremlin Nob
+\end{verbatim}
+
+\subsubsection*{Name handling }
+
+Variable-length names such as card names, potion names, relic names, and enemy names are handled using helper functions instead of ad hoc string logic inside every command block.
+
+The main helpers here are
+
+\begin{itemize}
+\item \verb|is_valid_name|: checks if the name is valid. There cannot be double space between words.
+\item \verb|join_tokens_range|: reconstruct a multi-word name from the token array. For example, it can rebuild "Gremlin Nob" from consecutive tokens.
+\item \verb|is_plain_alpha_word|: checks if a token consists only of alphabetic characters.
+\item \verb|is_reserved_word|: checks whether a token is one of the reserved grammar keywords used by the interpreter, such as gains, fights, or gold.
+\end{itemize}
+
+\subsubsection*{\textbf{Invalid command detection}}
+
+A command is considered invalid if it fails at the grammar. In practice, this happens in a few common ways sucha as no command pattern matches, an integer field is malformed, a name fails validation or required keywords are missing or misplaced.
+
+In such cases, execute\_line returns 0, and main prints
+\begin{verbatim}
+INVALID
+\end{verbatim}
 \subsection{State Representation}
 
-Describe how the game state is stored in memory.
+The entire persistent state of the game is stored inside a single \verb|GameState| struct defined in \verb|state.h|. This struct is the main memory of the interpreter.
 
-Examples:
-\begin{itemize}[leftmargin=1.5em]
-\item gold, HP, floor, current room,
-\item cards and upgrades,
-\item relics and potions,
-\item codex effectiveness notes,
-\item defeated counts and exhaust tags.
+This includes both scalar values and larger collections of game entities.
+
+\subsubsection*{Scalar fields}
+
+The simplest parts of the state are stored directly as regular fields
+
+\begin{itemize}
+\item \verb|gold|
+\item \verb|current_hp|
+\item \verb|max_hp|
+\item \verb|floor|
+\item \verb|current_room|
 \end{itemize}
 
-Explain why your chosen representation (arrays, structs, counters, etc.) works well for this assignment.
+These values are updated frequently and also appear in many queries. So keeping them as plain fields made access straightforward.
+
+\subsubsection*{Cards}
+
+Cards are stored as an array of \verb|CardEntry| structs. The card collection is managed dynamically so that the program can handle an increasing number of distinct cards without fixed limit.
+
+Each card entry stores
+
+\begin{itemize}
+\item the card name
+\item the number of base copies
+\item the number of upgraded copies
+\end{itemize}
+
+Since we keep all copies of the same card under one entry, we can directly handle the operations which are upgrading card, removing card, counting card and printing deck.
+
+We can also handle the queries, because the program only needs to consider whether a card has
+\begin{itemize}
+\item base copies
+\item upgraded copies
+\item an exhaust tag
+\end{itemize}
+
+\subsubsection*{Relics}
+
+Relics are stored as an array of \verb|RelicEntry| structs. This relic array was also managed dynamically, since the number of collected relics can grow during execution.
+
+Each relic entry stores only the relic name. Unlike cards, relics are unique objects in the assignment, so no count field is needed.
+
+This means the logic is based on
+
+\begin{itemize}
+\item search by name
+\item if already present $\rightarrow$ reject duplicate
+\item otherwise $\rightarrow$ append
+\end{itemize}
+
+\subsubsection*{Potions}
+
+Potions are stored differently from the other collections because the potion belt can only hold 3 total copies. Potions are stored as an array of potion entries together.
+
+Each potion entry stores
+
+\begin{itemize}
+\item the potion name
+\item the number of copies of that potion
+\end{itemize}
+
+In addition to the potion entries themselves, the state also stores potion type count and total potion count across the belt. This lets the program distinguish between how many different potion names are present and how many total potions are being carried. That distinction is important because carrying three copies of the same potion should still fill the belt.
+
+\subsubsection*{Codex effectiveness}
+
+The codex is one of the more structured parts of the state. It is an array of \verb|CodexEntry| structs, and each entry corresponds to one enemy.
+
+Each codex entry stores
+
+\begin{itemize}
+\item the enemy name
+\item a list of effective counters
+\end{itemize}
+
+Each counter is stored as a \verb|CounterEntry|, which contains
+
+\begin{itemize}
+\item a type
+\begin{itemize}
+\item \verb|"card"|
+\item \verb|"relic"|
+\item \verb|"potion"|
+\end{itemize}
+\item a name
+\end{itemize}
+
+The codex uses a dynamic structure because both the number of enemies and the number of counters per enemy can increase during execution.
+
+During a fight, the program checks whether the player owns at least one effective counter stored in the codex for that enemy. This allows the decision logic to directly use the stored data without reconstructing relationships at runtime.
+
+\subsubsection*{Defeated counts and exhaust tags}
+
+We also kept two additional collections which are defeated enemies and exhaust-marked cards.
+
+The defeated structure stores how many times each enemy has been defeated. This is required for commands like \verb|Defeated <enemy> ?|
+
+The exhaust structure stores which card names are marked as exhaust. These cards must be handled differently during fights because they are removed after use.
+
+Both collections are stored dynamically, since new entries can be added during execution as more enemies are defeated or more cards are marked as exhaust.
+
+Each structure follows a similar update pattern. The program first searches for an entry by name. If the entry exists, it is updated. Otherwise, a new entry is appended to the structure. Most commands operate on named entities and require checking whether an entry already exists before modifying the state.
 
 \subsection{Command Execution Flow}
 
-Choose one or two representative commands and explain how they are executed.
+\subsubsection*{Example: \texttt{Ironclad fights <enemy> for <number> gold}}
 
-Describe:
-\begin{itemize}[leftmargin=1.5em]
-\item which function processes the command,
-\item what checks are performed,
-\item what state changes occur,
-\item what output is produced.
+\textbf{Step 1: Pattern matching}
+
+The corresponding block in \verb|execute_line| is entered only if the line satisfies the expected structure. In simplified form, the checks are
+
+\begin{itemize}
+\item \verb|n >= 6|
+\item \verb|tokens[0] == "Ironclad"|
+\item \verb|tokens[1] == "fights"|
+\item \verb|tokens[n-3] == "for"|
+\item \verb|tokens[n-1] == "gold"|
 \end{itemize}
+
+This ensures that the command matches the expected grammar before anything else happens.
+
+\textbf{Step 2: Extracting the enemy and bounty}
+
+The enemy name is reconstructed from \verb|tokens[2]|  through \verb|tokens[n-4]|  using
+\verb|join_tokens_range|.
+
+The bounty value is read from \verb|tokens[n-2]| but only after it passes \verb|is_positive_integer|.
+
+This separation between string reconstruction and integer validation helps keep the command handling safer and more explicit.
+
+\textbf{Step 3: Fight logic delegation}
+
+Once the command has been validated, the actual combat logic is delegated to helper functions in \verb|fight.c|.
+
+The main checks happen through
+
+\begin{itemize}
+\item \verb|can_defeat_enemy|
+\item \verb|apply_fight_victory_effects|
+\end{itemize}
+
+\verb|can_defeat_enemy| checks whether the codex contains at least one effective counter for the enemy that the player currently possesses.
+
+This means it can succeed if the player has a matching card,  a matching relic or a matching potion. If the player can defeat the enemy, the interpreter proceeds to apply the fight effects.
+
+\textbf{Step 4: State updates on victory}
+
+On a successful fight, several things may happen
+
+\begin{itemize}
+\item effective potions may be consumed
+\item effective exhaust cards may be removed
+\item the enemy’s defeated count is incremented
+\item the player gains the specified gold bounty
+\end{itemize}
+
+These updates are handled carefully so that the fight result changes the persistent state correctly.
+
+\textbf{Step 5: Output}
+
+Depending on the result, the command prints one of two valid outputs
+
+\begin{itemize}
+\item a victory message
+\item or a flee message
+\end{itemize}
+
+If the player cannot defeat the enemy
+
+\begin{itemize}
+\item HP is reduced by 15
+\item HP is clamped to 0 if needed
+\end{itemize}
+
+This branch is still treated as a valid command, not an invalid one. That distinction matters because the grammar is still correct even if the outcome is failure.
+
 
 \section{Implementation Details}
+    We wrote our code very elaborately through most of the parts. But several areas were more important than others.
 
-Discuss parts of the implementation that required careful design or debugging.
+\subsubsection{INPUT LINE VALIDATION}
+    There are many limits given to us regarding the input. 
+    
+\textcolor{darkgreen}{Only \textbf{positive integers} are allowed, \textbf{not have leading zeros}, not include \textbf{a sign}}
+    
+  \textbf{ int is\_positive\_integer(const char *s) }: checks input for the given gold and price values according to 3 integer limitation; return 1 for valid integer and 0 for invalid output.
 
-Possible topics:
-\begin{itemize}[leftmargin=1.5em]
-\item whole-line validation,
-\item sorting before output,
-\item enforcing constraints (unique relics, potion limits, etc.),
-\item combat or room transition logic,
-\item handling malformed input.
-\end{itemize}
+\textcolor{darkgreen}{Any number of spaces can appear \textbf{between tokens}, words must be separated by \textbf{exactly one space}}
 
-Focus on a few important cases rather than describing the entire program.
 
-\subsection{Representative Code Snippet}
+   \textbf{ void trim\_spaces(char *line}): trims leading and trailing spaces trim\_spaces(local\_line);  used at execute.c
+   
+  \textbf{ int tokenize(const char *line, char **tokens, int max\_tokens)}:returns total number of 
+tokens, splits each word separated by one or more spaces n = tokenize(local\_line, tokens, MAX\_TOKENS); used at execute.c
 
-Include a short excerpt (10--20 lines) from your implementation.
+ \textbf{ int is\_valid\_name(const char *line, int start\_token, int end\_token)}: returns 1 if a name contains only one space between its words, 0 for error used for every relic,potion,card,enemy name.
+ 
+\textbf{ int join\_tokens\_range(char *dest, int dest\_size, char **tokens, int start, int end)}: returns name as a string and checks each character of String with \textbf{int is\_plain\_alpha\_word}:
+checks for every character to be a letter ,\textbf{int is\_reserved\_word(const char *word)} checks for every character to be out of reserved keyword limitations since names can not contain reserved keywords
 
-\begin{lstlisting}[style=CStyle]
-/* Example snippet from your project */
-\end{lstlisting}
+    Each line is first trimmed and tokenized, and then command keywords are checked using \texttt{strcmp}. After that, name constraints are validated with \texttt{is\_valid\_name} and, when needed, \texttt{join\_tokens\_range}. Furthermore room types are checked with \texttt{is\_valid\_room} for room inputs
+    
+  \textcolor{darkgreen}{All tokens are case-sensitive.}
 
-Explain:
-\begin{itemize}[leftmargin=1.5em]
-\item what the code does,
-\item why it is important,
-\item what mistakes could occur here,
-\item why your implementation works correctly.
-\end{itemize}
+  strcmp works case-sensitive.
 
+\textcolor{darkgreen}{The grammar must match the entire input line.}
+
+    Every word is compared with strcmp for exactness and for name or gold token range of inputs is checked with aforementioned functions
+    \begin{lstlisting}[language=C]
+ // Ironclad gains <number> max hp
+ if (n == 5 &&
+     strcmp(tokens[0], "Ironclad") == 0 &&
+     strcmp(tokens[1], "gains") == 0 &&
+     strcmp(tokens[3], "max") == 0 &&
+     strcmp(tokens[4], "hp") == 0) {
+ }
+\end{lstlisting} 
+    If grammar rules are not exactly followed, or if cases or the \texttt{execute\_line} function returns 0, then \texttt{main.c} prints INVALID.
+
+    \textcolor{darkgreen}{Room types are drawn from a fixed set of keywords}
+
+   \textbf{ int is\_valid\_room(const char *room)}:checks specified keywords returns 1 for each room type  and returns 0 if INVALID
+
+   \textcolor{darkgreen}{Every query must end with the token ?, and ? must be separated from the preceding token by at least one space.}
+   we use strcmp with "?" after tokenize function.
+
+
+\subsubsection{FIGHT LOGIC IMPLEMENTATION}
+
+   In the \texttt{execute\_line} function, the \textbf{\texttt{can\_defeat\_enemy} }function plays a key role. Based on its return value, the program determines whether victory or defeat conditions should be applied.
+   
+  The \texttt{can\_defeat\_enemy} function inside fight.c determines whether the player can defeat a given enemy based on the available counters in the codex for the current game state and enemy name . First, it retrieves the index of the enemy’s codex entry using \texttt{find\_codex\_index}. If the enemy does not exist in the codex , the function  returns 0 as defeated result 
+
+If a codex entry exists, the function iterates through all counter entries of that enemy. For each counter, it calls \texttt{has\_available\_counter}, which checks whether card, relic, or potion  currently exists and usable in the player's state. If at least one counter is available, the function returns 1 as victory result . If no available counters are found after checking all entries, the function returns 0 as defeated result.
+
+After can\_defeat\_enemy and has\_available\_counter victory or defeated conditions are applied, called from execute.c for victory effects we coded a helpful function.
+
+The \texttt{apply\_fight\_victory\_effects} function applies all victory rules after a successful fight. First, it retrieves the codex entry index of the given enemy using \texttt{find\_codex\_index}. If the enemy does not exist in the codex, the function returns.
+
+The function then processes the enemy’s counters in two separate for loops. In the first loop, it iterates over all counters and checks for those of type \texttt{potion}. For each effective potion that is currently available in the player's belt, one copy is consumed using \texttt{discard\_potion\_copy}.
+
+In the second loop, the function looks for type card. For each counter of type \texttt{card}, it checks whether the card is marked as exhaust using \texttt{is\_exhaust\_card}, and whether at least one copy (base or upgraded) exists in the deck. If both conditions are satisfied, exactly one copy of that card is removed using \texttt{remove\_any\_card\_copy\_prefer\_base}, which prioritizes removing a base version if available then an upgraded one if base not at the counter 
+
+Finally, the defeated count of the enemy is incremented using \texttt{increment\_defeated}.
+For defeated effects, current hp decreases.
+   
+\subsubsection{  QUERY LOGIC FOR SORTING BEFORE OUTPUT  }
+
+         The\textbf{ \texttt{sort\_strings} function is used at} \texttt{\textbf{print\_relics}} and \textbf{\texttt{print\_exhausts} }to sort name arrays lexicographically before output. For string-based outputs,sorting is performed using \verb|strcmp| that uses ASCII for comparison
+         
+          The  \textbf{\texttt{sort\_effective\_entries} function is used at \texttt{print\_effective\_against} },and the effectiveness query gets all recorded counters for a given enemy from the codex and displays them in a sorted format. First, each counter is converted into a string in the form \texttt{type name}.These entries are stored in an array and then sorted lexicographically using \texttt{strcmp}. Finally, the sorted entries are printed as a comma-separated list.
+        
+   The \textbf{\texttt{sort\_deck\_entries} function is used at\textbf{ \texttt{print\_deck}} },and the deck query collects all card entries, including both base and upgraded versions, and represents them with their counts. Each entry is then sorted lexicographically by card name, with base cards listed before upgraded ones. Exhaust-tagged cards are marked accordingly, and the final result is printed as a comma-separated list.
+   
+   \texttt{\textbf{At print\_potions}},the potions query collects all potion types and stores them in a temporary array. These entries are then sorted lexicographically by potion name using \texttt{strcmp}. Finally, the sorted potions are printed in the format \texttt{<count> <name>} as a comma-separated list. If no potions are present, the output is \texttt{None}.
+   
+\subsubsection{CODE EXPLANATION} OF FIGHT LOGIC
+\begin{lstlisting}[language=C]
+int can_defeat_enemy(const GameState *state, const char *enemy) {
+  int codex_idx = find_codex_index(state, enemy);
+  int i;
+
+  if (codex_idx == -1) {
+        return 0;
+    }
+
+  for (i = 0; i < state->codex[codex_idx].counter_count; i++) {
+   if(has_available_counter(state, &state->codex[codex_idx].counters[i])){
+            return 1;
+        }
+    }
+
+    return 0;
+}\end{lstlisting}
+    At fight mechanism this function plays a crucial role since it determines every combat result, like a decision-making core. Searches for codex entry of enemies,finds and uses codex entries for combat result.
+    
 \section{Testing and Validation}
 
-Explain how you verified that your program works correctly.
-
+    We checked with original test-cases for code outputs and memory managements. Furthermore, we created many test-cases from AI tools.
+    
 \subsection{Testing Strategy}
 
-Describe how you tested the program.
-
-Examples:
-\begin{itemize}[leftmargin=1.5em]
-\item provided grader or checker,
-\item custom input files,
-\item manual interactive testing,
-\item compiler warnings or debugging prints.
-\end{itemize}
-
+    For testing, we used Makefile for the "make grade" command and asan for the "make asan" command. Terminal showed the points we took for the test scenarios.
+    For example, we encountered a bug where output was incorrect for a specific input. So we added "printf" to every place that may have been the reason for the bug,at main,execute,parser etc. As a result ,we found the mistake with debugging and mistake was eventually the content of reserved keywords.
+    Also, we pushed our codes to our Github branches independently and tested from the given checker.
+    
 \subsection{Sample Interaction}
 
-Include a short input/output example demonstrating several commands.
+INPUT EXAMPLE
+\begin{verbatim}
+Where ?
+Floor ?
+Ironclad enters Shop room
+Where ?
+Floor ?
+Ironclad takes 15 damage
+Health ?
+Ironclad gains 10 max hp
+Health ?
+Ironclad heals 20 hp
+Health ?
+Exit
+\end{verbatim}
+OUTPUT EXAMPLE OF THE GIVEN INPUT
+\begin{verbatim}
+» NONE
+» 0
+» Entered Shop room
+» Shop
+» 1
+» Ironclad health drops to 65
+» 65/80
+» Max health increased to 90
+» 65/90
+» Ironclad heals to 85
+» 85/90
+\end{verbatim}
 
 \subsection{Edge Cases}
 
-List important edge cases you tested, for example:
+Important cases from outputs:
 
-\begin{itemize}[leftmargin=1.5em]
-\item malformed commands,
-\item extra tokens,
-\item missing items,
-\item duplicate relics,
-\item full potion belt,
-\item leading zeros in integers,
-\item sorting behavior in queries.
-\end{itemize}
+-input4.txt \textbf{"Ironclad gains potion Elixir"} is rejected from full potion belt rule
+-input5.txt \textbf{"Ironclad upgrades card Double Tap card"} is rejected from reserved keywords rule
+-input5.txt \textbf{"Ironclad gains card"} is rejected from missing items
+rule 
+-input6.txt \textbf{"Ironclad gains relic Frozen Egg" }is rejected from no duplicate relics rule
+-input1.txt \textbf{"Ironclad gains 01 gold"} is rejected from no leading zeros in integers rule
+-input4.txt \textbf{"Ironclad gains potion Fire  Potion"} is rejected from no spaces more than one between name words rule
+
+
+
+
 
 \section{Discussion of Course Concepts}
 
-Relate your implementation to concepts from the course.
+This project was a practical combination of many core C concepts from the course.
 
 \subsection{Data Representation and Memory Organization}
 
-Explain how the program state is organized in memory and why this design works well.
+As we mentioned before the program state is organized around a single \verb|GameState| struct. This is a central structure and a pointer is passed to that structure between functions. 
+
+We organized the collections inside the state using arrays of structs. This allowed us to represent the game in terms of named entities such as cards, relics, enemies, and counters. In that sense, the memory organization also follows the structure of the command language itself. The interpreter receives named objects as input, and the state stores those same objects in memory.
 
 \subsection{Strings, Arrays, and Pointers}
 
-Discuss any non-trivial string processing, array traversal, or pointer usage in your solution.
+String handling was a major part of the implementation, since the interpreter depends entirely on textual input. 
+
+One important part was tokenization. The input line is first split into words, and then the program checks those tokens against the expected grammar. For multi-word names, the relevant token range is reconstructed using helper functions. This required careful array traversal and string copying, especially when distinguishing between keywords and entity names.
+
+Pointers were used throughout the program, especially when passing the \verb|GameState| struct and when working with dynamically allocated arrays. Many helper functions directly modify the game state through a pointer instead of returning full copies. This made updates more direct and avoided unnecessary duplication of large structures.
+
+Arrays were also central to the design. Most of the interpreter logic depends on searching arrays, updating entries, and appending new ones. Even though the assignment does not require advanced data structures, it still requires disciplined use of indexing, traversal, and memory boundaries.
 
 \subsection{Memory Management Choices}
 
-Explain your memory strategy.
+Memory management was one of the most important design choices in the project.
 
-\begin{itemize}[leftmargin=1.5em]
-\item If you used dynamic memory, explain how allocations and frees are handled.
-\item If you used static arrays, explain why they were sufficient.
+We used a mixed strategy
+
+\begin{itemize}
+\item plain fields for fixed scalar values
+\item dynamic arrays for collections that can grow during execution
+\item fixed-size storage only where the assignment itself already defines a hard limit
 \end{itemize}
 
-\subsection{Robustness and Debugging}
+We chose dynamic memory because many parts of the state do not have an upper bound. The number of cards, relics, codex entries, defeated enemies, and exhaust tags can all increase as the run continues. Using fixed-size arrays for all of these would either waste memory or make hidden test cases riskier. For that reason, we implemented several collections dynamically. For the potions fixed-size approach made more sense, because the assignment already limits the potion belt to 3 total copies. 
 
-Describe one debugging challenge you encountered and how you solved it.
+We also had to think about cleanup. Once memory is allocated dynamically, it becomes the programmer’s responsibility to free it correctly.
+
 
 \subsection{Limitations and Tradeoffs}
 
-Describe any limitations in your design or implementation.
+One tradeoff is between flexibility and complexity. Dynamic memory made the program safer for larger hidden cases, but it also required more careful implementation. Resizing arrays, checking \verb|malloc| and \verb|realloc|, and managing memory safely added extra complexity compared to a fixed-size design.
 
 \section{Conclusion}
+    In this project, we learned more about C core concepts, and implemented a command-line simulator that creates a game state and operations about the game state's properties.
+    Dynamic memory allocation was the strongest area of our assignment , we prevented memory failures and created a sustainable environment.
 
-Summarize your implementation briefly.
-
-Possible points:
-\begin{itemize}[leftmargin=1.5em]
-\item strongest part of the design,
-\item improvements you would make with more time.
-\end{itemize}
-
-\section*{AI Usage Statement}
-
-The report must be written by you.
-
-If you used AI tools, document them here:
-\begin{itemize}[leftmargin=1.5em]
-\item tool name,
-\item how it was used (e.g., grammar checking, code formatting, brainstorming, debugging help, etc.),
-\item confirmation that the technical content is your own.
-\end{itemize}
+\section*{AI Usage}
+    During this project,we used ChatGPT and Claude as assistive tools for brainstorming and grammar checking.
+    As this is our first semester working with C, using AI tools for better understanding of concepts and grammar was very educational.
+    Additionally, when we weren't sure about the right approach for dynamic memory allocation for example, we brainstormed our ideas with AI tools.
+    Moreover, as we mentioned at the test handling section, AI tools created test-cases for us from our instructions.
+    We confirm that the technical contest is our own.
 
 \end{document}

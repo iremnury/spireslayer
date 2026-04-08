@@ -1,0 +1,5 @@
+⭐️Pulling the CMPE230 Image
+docker pull gokceuludogan/cmpe230-spring26:latest
+
+⭐️Running the Container
+docker run -it --rm -v "$PWD":/workspace -w /workspace gokceuludogan/cmpe230-spring26:latest
