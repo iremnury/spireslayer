@@ -1,19 +1,25 @@
 CC := gcc
 CFLAGS := -std=c11 -Wall -Wextra -pedantic
 
-SRC := src/main.c src/parser.c src/state.c src/execute.c src/query.c src/fight.c
-OBJ := $(SRC:.c=.o)
-
 .PHONY: default grade clean
 
 default: spireslayer
 
-spireslayer: $(OBJ)
-	$(CC) $(CFLAGS) -o $@ $(OBJ)
+spireslayer: src/main.c src/execute.c src/fight.c src/parser.c src/query.c src/state.c 
+	$(CC) $(CFLAGS) -o $@ $^
 
-grade: spireslayer
+
+asan:
+	$(CC) $(CFLAGS) -fsanitize=address,undefined -g -o spireslayer_asan \
+	src/main.c src/execute.c src/fight.c src/parser.c src/query.c src/state.c
+
+asan-grade: asan
+	python3 test/grader.py ./spireslayer_asan test-cases
+	
+grade:
 	python3 test/grader.py ./spireslayer test-cases
 
 clean:
-	rm -f spireslayer $(OBJ)
+	rm -f spireslayer
+
 	
