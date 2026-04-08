@@ -3,6 +3,7 @@
 #include "state.h"
 #include "constants.h"
 
+// allocates a fresh copy of a string on the heap
 static char *copy_string(const char *src) {
     char *dst = malloc(strlen(src) + 1);
     if (dst == NULL) return NULL;
@@ -10,6 +11,7 @@ static char *copy_string(const char *src) {
     return dst;
 }
 
+// fills the game state with its initial values
 void init_game_state(GameState *state) {
     int i;
 
@@ -19,6 +21,7 @@ void init_game_state(GameState *state) {
     state->floor = 0;
     strcpy(state->current_room, "NONE");
 
+    // start cards array with a small capacity and grow later if needed
     state->card_capacity = INITIAL_CAPACITY;
     state->card_count = 0;
     state->cards = malloc(sizeof(CardEntry) * state->card_capacity);
@@ -26,6 +29,7 @@ void init_game_state(GameState *state) {
         state->card_capacity = 0;
     }
 
+    // same idea for relic storage
     state->relic_capacity = INITIAL_CAPACITY;
     state->relic_count = 0;
     state->relics = malloc(sizeof(RelicEntry) * state->relic_capacity);
@@ -33,6 +37,7 @@ void init_game_state(GameState *state) {
         state->relic_capacity = 0;
     }
 
+    // potion belt is fixed size, so just clear its slots
     state->potion_type_count = 0;
     state->total_potion_count = 0;
     for (i = 0; i < 3; i++) {
@@ -40,6 +45,7 @@ void init_game_state(GameState *state) {
         state->potions[i].count = 0;
     }
 
+    // codex starts empty and grows dynamically
     state->codex_capacity = INITIAL_CAPACITY;
     state->codex_count = 0;
     state->codex = malloc(sizeof(CodexEntry) * state->codex_capacity);
@@ -47,6 +53,7 @@ void init_game_state(GameState *state) {
         state->codex_capacity = 0;
     }
 
+    // defeated log starts empty
     state->defeated_capacity = INITIAL_CAPACITY;
     state->defeated_count = 0;
     state->defeated = malloc(sizeof(DefeatedEntry) * state->defeated_capacity);
@@ -54,6 +61,7 @@ void init_game_state(GameState *state) {
         state->defeated_capacity = 0;
     }
 
+    // exhaust tag list also grows dynamically
     state->exhaust_capacity = INITIAL_CAPACITY;
     state->exhaust_count = 0;
     state->exhausts = malloc(sizeof(ExhaustEntry) * state->exhaust_capacity);
@@ -62,23 +70,28 @@ void init_game_state(GameState *state) {
     }
 }
 
+// frees every heap allocation inside the state
 void free_game_state(GameState *state) {
     int i, j;
 
     if (state == NULL) return;
 
+    // free every stored card name
     for (i = 0; i < state->card_count; i++) {
         free(state->cards[i].name);
     }
 
+    // free every stored relic name
     for (i = 0; i < state->relic_count; i++) {
         free(state->relics[i].name);
     }
 
+    // free potion names that are currently stored
     for (i = 0; i < state->potion_type_count; i++) {
         free(state->potions[i].name);
     }
 
+    // codex owns both enemy names and counter names
     for (i = 0; i < state->codex_count; i++) {
         free(state->codex[i].enemy);
         for (j = 0; j < state->codex[i].counter_count; j++) {
@@ -87,20 +100,24 @@ void free_game_state(GameState *state) {
         free(state->codex[i].counters);
     }
 
+    // free names in defeated log
     for (i = 0; i < state->defeated_count; i++) {
         free(state->defeated[i].enemy);
     }
 
+    // free all exhaust tag names
     for (i = 0; i < state->exhaust_count; i++) {
         free(state->exhausts[i].name);
     }
 
+    // free the top-level arrays themselves
     free(state->cards);
     free(state->relics);
     free(state->codex);
     free(state->defeated);
     free(state->exhausts);
 
+    // clear pointers after freeing to avoid dangling references
     state->cards = NULL;
     state->relics = NULL;
     state->codex = NULL;
@@ -108,6 +125,7 @@ void free_game_state(GameState *state) {
     state->exhausts = NULL;
 }
 
+// returns the index of a card type, or -1 if it does not exist
 int find_card_index(const GameState *state, const char *name) {
     int i;
     for (i = 0; i < state->card_count; i++) {
@@ -118,22 +136,26 @@ int find_card_index(const GameState *state, const char *name) {
     return -1;
 }
 
+// returns only the number of base copies
 int total_card_count(const GameState *state, const char *name) {
     int idx = find_card_index(state, name);
     if (idx == -1) return 0;
     return state->cards[idx].base_count;
 }
 
+// returns only the number of upgraded copies
 int total_upgraded_card_count(const GameState *state, const char *name) {
     int idx = find_card_index(state, name);
     if (idx == -1) return 0;
     return state->cards[idx].upgraded_count;
 }
 
+// adds one base copy of a card, creating the card entry if needed
 int add_card(GameState *state, const char *name) {
     int idx = find_card_index(state, name);
 
     if (idx == -1) {
+        // grow the array first if there is no room
         if (state->card_count >= state->card_capacity) {
             int new_capacity;
             CardEntry *new_cards;
@@ -151,6 +173,7 @@ int add_card(GameState *state, const char *name) {
             state->card_capacity = new_capacity;
         }
 
+        // reserve a new slot for this card type
         idx = state->card_count++;
         state->cards[idx].name = copy_string(name);
         if (state->cards[idx].name == NULL) {
@@ -165,6 +188,7 @@ int add_card(GameState *state, const char *name) {
     return 1;
 }
 
+// removes one base copy if possible
 int remove_card_copy(GameState *state, const char *name) {
     int idx = find_card_index(state, name);
     int i;
@@ -175,11 +199,13 @@ int remove_card_copy(GameState *state, const char *name) {
 
     state->cards[idx].base_count--;
 
+    // if both counts reached zero, remove the whole card entry
     if (state->cards[idx].base_count == 0 &&
         state->cards[idx].upgraded_count == 0) {
 
         free(state->cards[idx].name);
 
+        // shift later entries left to fill the gap
         for (i = idx; i < state->card_count - 1; i++) {
             state->cards[i] = state->cards[i + 1];
         }
@@ -187,6 +213,7 @@ int remove_card_copy(GameState *state, const char *name) {
         state->card_count--;
     }
 
+    // shrink the array when it becomes too sparse
     if (state->card_capacity > INITIAL_CAPACITY &&
         state->card_count <= state->card_capacity / 4) {
 
@@ -207,6 +234,7 @@ int remove_card_copy(GameState *state, const char *name) {
     return 1;
 }
 
+// removes one upgraded copy if possible
 int remove_upgraded_card_copy(GameState *state, const char *name) {
     int idx = find_card_index(state, name);
     int i;
@@ -217,6 +245,7 @@ int remove_upgraded_card_copy(GameState *state, const char *name) {
 
     state->cards[idx].upgraded_count--;
 
+    // delete the whole card entry if no copies remain
     if (state->cards[idx].base_count == 0 &&
         state->cards[idx].upgraded_count == 0) {
 
@@ -229,6 +258,7 @@ int remove_upgraded_card_copy(GameState *state, const char *name) {
         state->card_count--;
     }
 
+    // shrink capacity if usage drops a lot
     if (state->card_capacity > INITIAL_CAPACITY &&
         state->card_count <= state->card_capacity / 4) {
 
@@ -249,6 +279,7 @@ int remove_upgraded_card_copy(GameState *state, const char *name) {
     return 1;
 }
 
+// converts one base copy into one upgraded copy
 int upgrade_card_copy(GameState *state, const char *name) {
     int idx = find_card_index(state, name);
 
@@ -261,6 +292,7 @@ int upgrade_card_copy(GameState *state, const char *name) {
     return 1;
 }
 
+// returns the index of a relic, or -1 if missing
 int find_relic_index(const GameState *state, const char *name) {
     int i;
     for (i = 0; i < state->relic_count; i++) {
@@ -271,15 +303,18 @@ int find_relic_index(const GameState *state, const char *name) {
     return -1;
 }
 
+// checks whether the relic is already owned
 int has_relic(const GameState *state, const char *name) {
     return find_relic_index(state, name) != -1;
 }
 
+// adds a unique relic
 int add_relic(GameState *state, const char *name) {
     if (has_relic(state, name)) {
         return 0;
     }
 
+    // grow array if necessary
     if (state->relic_count >= state->relic_capacity) {
         int new_capacity;
         RelicEntry *new_relics;
@@ -306,6 +341,7 @@ int add_relic(GameState *state, const char *name) {
     return 1;
 }
 
+// returns the index of a potion type, or -1 if missing
 int find_potion_index(const GameState *state, const char *name) {
     int i;
     for (i = 0; i < state->potion_type_count; i++) {
@@ -316,21 +352,25 @@ int find_potion_index(const GameState *state, const char *name) {
     return -1;
 }
 
+// returns how many copies of a potion type exist
 int potion_count(const GameState *state, const char *name) {
     int idx = find_potion_index(state, name);
     if (idx == -1) return 0;
     return state->potions[idx].count;
 }
 
+// adds one potion copy if the belt still has room
 int add_potion(GameState *state, const char *name) {
     int idx;
 
+    // total potion copies in belt cannot exceed 3
     if (state->total_potion_count >= 3) {
         return 0;
     }
 
     idx = find_potion_index(state, name);
 
+    // create a new potion type entry if needed
     if (idx == -1) {
         if (state->potion_type_count >= 3) return 0;
 
@@ -348,6 +388,7 @@ int add_potion(GameState *state, const char *name) {
     return 1;
 }
 
+// discards one potion copy if it exists
 int discard_potion_copy(GameState *state, const char *name) {
     int idx = find_potion_index(state, name);
     int i;
@@ -359,6 +400,7 @@ int discard_potion_copy(GameState *state, const char *name) {
     state->potions[idx].count--;
     state->total_potion_count--;
 
+    // if a potion type reaches zero, remove its slot completely
     if (state->potions[idx].count == 0) {
         free(state->potions[idx].name);
 
@@ -374,6 +416,7 @@ int discard_potion_copy(GameState *state, const char *name) {
     return 1;
 }
 
+// checks whether a card name is marked as exhaust
 int is_exhaust_card(const GameState *state, const char *name) {
     int i;
     for (i = 0; i < state->exhaust_count; i++) {
@@ -384,11 +427,13 @@ int is_exhaust_card(const GameState *state, const char *name) {
     return 0;
 }
 
+// stores a permanent exhaust tag for a card name
 int add_exhaust_tag(GameState *state, const char *name) {
     if (is_exhaust_card(state, name)) {
         return 0;
     }
 
+    // grow storage if needed
     if (state->exhaust_count >= state->exhaust_capacity) {
         int new_capacity;
         ExhaustEntry *new_exhausts;
@@ -415,6 +460,7 @@ int add_exhaust_tag(GameState *state, const char *name) {
     return 1;
 }
 
+// finds an enemy in the defeated log
 int find_defeated_index(const GameState *state, const char *enemy) {
     int i;
     for (i = 0; i < state->defeated_count; i++) {
@@ -425,16 +471,19 @@ int find_defeated_index(const GameState *state, const char *enemy) {
     return -1;
 }
 
+// returns how many times an enemy has been defeated
 int defeated_count_of(const GameState *state, const char *enemy) {
     int idx = find_defeated_index(state, enemy);
     if (idx == -1) return 0;
     return state->defeated[idx].count;
 }
 
+// increments defeated count, creating the enemy entry if needed
 void increment_defeated(GameState *state, const char *enemy) {
     int idx = find_defeated_index(state, enemy);
 
     if (idx == -1) {
+        // grow defeated array if necessary
         if (state->defeated_count >= state->defeated_capacity) {
             int new_capacity;
             DefeatedEntry *new_defeated;
@@ -464,6 +513,7 @@ void increment_defeated(GameState *state, const char *enemy) {
     state->defeated[idx].count++;
 }
 
+// finds an enemy inside the codex
 int find_codex_index(const GameState *state, const char *enemy) {
     int i;
     for (i = 0; i < state->codex_count; i++) {
@@ -474,10 +524,17 @@ int find_codex_index(const GameState *state, const char *enemy) {
     return -1;
 }
 
+// adds a typed counter to the codex
+// return values:
+// 1 -> created new enemy entry
+// 2 -> updated existing enemy entry
+// 0 -> duplicate counter
+// -1 -> allocation failure
 int add_codex_counter(GameState *state, const char *enemy, const char *type, const char *name) {
     int i;
     int idx = find_codex_index(state, enemy);
 
+    // create a new codex entry if the enemy is not present yet
     if (idx == -1) {
         if (state->codex_count >= state->codex_capacity) {
             int new_capacity;
@@ -503,6 +560,7 @@ int add_codex_counter(GameState *state, const char *enemy, const char *type, con
             return -1;
         }
 
+        // initialize this enemy's counter list
         state->codex[idx].counter_capacity = INITIAL_CAPACITY;
         state->codex[idx].counter_count = 0;
         state->codex[idx].counters = malloc(sizeof(CounterEntry) * state->codex[idx].counter_capacity);
@@ -512,6 +570,7 @@ int add_codex_counter(GameState *state, const char *enemy, const char *type, con
             return -1;
         }
 
+        // store the very first counter
         strcpy(state->codex[idx].counters[0].type, type);
         state->codex[idx].counters[0].name = copy_string(name);
         if (state->codex[idx].counters[0].name == NULL) {
@@ -525,6 +584,7 @@ int add_codex_counter(GameState *state, const char *enemy, const char *type, con
         return 1;
     }
 
+    // ignore exact duplicates
     for (i = 0; i < state->codex[idx].counter_count; i++) {
         if (strcmp(state->codex[idx].counters[i].type, type) == 0 &&
             strcmp(state->codex[idx].counters[i].name, name) == 0) {
@@ -532,6 +592,7 @@ int add_codex_counter(GameState *state, const char *enemy, const char *type, con
         }
     }
 
+    // grow the counter list if needed
     if (state->codex[idx].counter_count >= state->codex[idx].counter_capacity) {
         int new_capacity;
         CounterEntry *new_counters;
@@ -549,6 +610,7 @@ int add_codex_counter(GameState *state, const char *enemy, const char *type, con
         state->codex[idx].counter_capacity = new_capacity;
     }
 
+    // append the new typed counter
     strcpy(state->codex[idx].counters[state->codex[idx].counter_count].type, type);
     state->codex[idx].counters[state->codex[idx].counter_count].name = copy_string(name);
     if (state->codex[idx].counters[state->codex[idx].counter_count].name == NULL) {
@@ -559,6 +621,7 @@ int add_codex_counter(GameState *state, const char *enemy, const char *type, con
     return 2;
 }
 
+// removes one card copy during exhaust resolution, preferring base first
 int remove_any_card_copy_prefer_base(GameState *state, const char *name) {
     int idx = find_card_index(state, name);
     int i;
@@ -567,6 +630,7 @@ int remove_any_card_copy_prefer_base(GameState *state, const char *name) {
         return 0;
     }
 
+    // base copy is consumed first if available
     if (state->cards[idx].base_count > 0) {
         state->cards[idx].base_count--;
     } else if (state->cards[idx].upgraded_count > 0) {
@@ -575,6 +639,7 @@ int remove_any_card_copy_prefer_base(GameState *state, const char *name) {
         return 0;
     }
 
+    // remove empty card entry completely
     if (state->cards[idx].base_count == 0 &&
         state->cards[idx].upgraded_count == 0) {
 
@@ -587,6 +652,7 @@ int remove_any_card_copy_prefer_base(GameState *state, const char *name) {
         state->card_count--;
     }
 
+    // shrink array if it has become too empty
     if (state->card_capacity > INITIAL_CAPACITY &&
         state->card_count <= state->card_capacity / 4) {
 

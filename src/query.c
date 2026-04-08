@@ -5,8 +5,6 @@
 #include "query.h"
 #include "constants.h"
 
-
-
 typedef struct {
     char *name;
     int count;
@@ -14,8 +12,7 @@ typedef struct {
     int exhaust;
 } DeckQueryEntry;
 
-
-
+// sorts strings like card Bash or potion Fire Potion lexicographically
 static void sort_effective_entries(char **arr, int n) {
     int i, j;
     char *temp;
@@ -36,15 +33,18 @@ void print_effective_against(const GameState *state, const char *enemy) {
     char **entries;
     int i;
 
+    // if no codex entry exists, print the required message
     if (idx == -1) {
         printf("No codex data for %s\n", enemy);
         return;
     }
 
+    // allocate one string slot per stored counter
     entries = malloc(state->codex[idx].counter_count * sizeof(char *));
     if (entries == NULL) return;
 
     for (i = 0; i < state->codex[idx].counter_count; i++) {
+        // +2 is for the space and null terminator
         entries[i] = malloc(strlen(state->codex[idx].counters[i].type) +
                             strlen(state->codex[idx].counters[i].name) + 2);
         if (entries[i] == NULL) {
@@ -52,6 +52,8 @@ void print_effective_against(const GameState *state, const char *enemy) {
             free(entries);
             return;
         }
+
+        // build strings like card Bash
         snprintf(entries[i], strlen(state->codex[idx].counters[i].type) +
                      strlen(state->codex[idx].counters[i].name) + 2,
          "%s %s",
@@ -59,6 +61,7 @@ void print_effective_against(const GameState *state, const char *enemy) {
          state->codex[idx].counters[i].name);
     }
 
+    // required output order is lexicographic on the full printed string
     sort_effective_entries(entries, state->codex[idx].counter_count);
 
     for (i = 0; i < state->codex[idx].counter_count; i++) {
@@ -67,13 +70,13 @@ void print_effective_against(const GameState *state, const char *enemy) {
     }
     printf("\n");
 
+    // free temporary strings after printing
     for (i = 0; i < state->codex[idx].counter_count; i++)
         free(entries[i]);
     free(entries);
 }
 
-
-
+// generic helper for sorting an array of names
 static void sort_strings(char **arr, int n) {
     int i, j;
     char *temp;
@@ -89,8 +92,7 @@ static void sort_strings(char **arr, int n) {
     }
 }
 
-
-
+// sorts deck entries by base name, then puts base before upgraded
 static void sort_deck_entries(DeckQueryEntry arr[], int n) {
     int i, j;
     DeckQueryEntry temp;
@@ -108,8 +110,6 @@ static void sort_deck_entries(DeckQueryEntry arr[], int n) {
     }
 }
 
-
-
 void print_deck(const GameState *state) {
     DeckQueryEntry *entries; 
     int entry_count = 0;
@@ -120,13 +120,14 @@ void print_deck(const GameState *state) {
         return;
     }
 
-    
+    // each card type can appear as base and upgraded, so reserve 2 slots each
     entries = malloc(state->card_count * 2 * sizeof(DeckQueryEntry));
     if (entries == NULL) {
         return;
     }
 
     for (i = 0; i < state->card_count; i++) {
+        // add a separate entry for base copies if count is nonzero
         if (state->cards[i].base_count > 0) {
             entries[entry_count].name = malloc(strlen(state->cards[i].name) + 1);
             if (entries[entry_count].name == NULL) {
@@ -141,6 +142,7 @@ void print_deck(const GameState *state) {
             entry_count++;
         }
 
+        // add another entry for upgraded copies if count is nonzero
         if (state->cards[i].upgraded_count > 0) {
             entries[entry_count].name = malloc(strlen(state->cards[i].name) + 1);
             if (entries[entry_count].name == NULL) {
@@ -171,20 +173,22 @@ void print_deck(const GameState *state) {
 
         printf("%d %s", entries[i].count, entries[i].name);
 
+        // upgraded cards are shown with +
         if (entries[i].upgraded) {
             printf("+");
         }
 
+        // exhaust cards are shown with *
         if (entries[i].exhaust) {
             printf("*");
         }
     }
     printf("\n");
 
+    // clean up copied names
     for (i = 0; i < entry_count; i++) free(entries[i].name);
     free(entries);
 }
-
 
 void print_relics(const GameState *state) {
     char **names;
@@ -195,9 +199,8 @@ void print_relics(const GameState *state) {
         return;
     }
 
-
+    // make a temporary copy so sorting does not touch actual state
     names = malloc(state->relic_count * sizeof(char *)); 
-    
     if (names == NULL) {
         return;
     }
@@ -222,6 +225,7 @@ void print_relics(const GameState *state) {
     }
 
     printf("\n");
+
     for (i = 0; i < state->relic_count; i++) free(names[i]);
     free(names);
 }
@@ -232,6 +236,7 @@ void print_potions(const GameState *state) {
     int i, j;
     PotionEntry swap;
 
+    // copy only active potion entries with positive count
     for (i = 0; i < state->potion_type_count; i++) {
         if (state->potions[i].count > 0) {
             temp[count] = state->potions[i];
@@ -244,6 +249,7 @@ void print_potions(const GameState *state) {
         return;
     }
 
+    // sort by potion name
     for (i = 0; i < count - 1; i++) {
         for (j = i + 1; j < count; j++) {
             if (strcmp(temp[i].name, temp[j].name) > 0) {
@@ -264,10 +270,6 @@ void print_potions(const GameState *state) {
     printf("\n");
 }
 
-
-
-
-
 void print_exhausts(const GameState *state) {
     char **names;
     int i;
@@ -277,6 +279,7 @@ void print_exhausts(const GameState *state) {
         return;
     }
 
+    // creates sortable copies of exhaust names
     names = malloc(state->exhaust_count * sizeof(char *));
     if (names == NULL) {
         return;
@@ -300,6 +303,8 @@ void print_exhausts(const GameState *state) {
     }
 
     printf("\n");
+
     for (i = 0; i < state->exhaust_count; i++) free(names[i]);
     free(names);
 }
+

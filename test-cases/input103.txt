@@ -1,0 +1,9 @@
+Ironclad gains card Bash
+Ironclad gains card  Bash
+Ironclad gains card Fire Potion
+Ironclad gains card Fire  Potion
+Ironclad learns card Bash is effective against Gremlin Nob
+Ironclad learns card Bash is effective against Gremlin  Nob
+Ironclad fights Gremlin Nob
+Exit
+
